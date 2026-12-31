@@ -1,0 +1,1130 @@
+{
+  "$comment": "Every surface a branding update must reach. brand/AGENTS.md has the rule; node brand/tools/audit.mjs checks each one. Paths in header, image, icon and og are relative to brand/ and must be in brand/provenance.json.",
+  "version": 1,
+  "canonicalRaw": "https://raw.githubusercontent.com/ourostack/.github/main/brand/",
+  "autoSync": [
+    "site:ouroboros.bot",
+    "site:desk.ouroboros.bot",
+    "site:ui.ouroboros.bot",
+    "social:"
+  ],
+  "org": "ourostack",
+  "excluded": {
+    "playwright": "Fork of microsoft/playwright. Its main mirrors upstream exactly as the base for upstream PR branches, so it keeps upstream's README; its About line (labs) says why we fork it.",
+    "swift-toolkit": "Fork of readium/swift-toolkit, the reader engine Anyhoo (formerly Gatefold) uses. Its default branch (develop) mirrors upstream exactly as the base for the branches where we prepare Anyhoo's reader fixes to send upstream, so it keeps upstream's README; its About line (labs) says why we fork it.",
+    "hyperellipse": "Fork of mikhailmogilnikov/hyperellipse, the corner-shape polyfill Ouro UI's squircles use where a browser has no native corner-shape (ourostack/ouro-ui-core docs/decisions/2026-11-13-squircles-switch-avatars.md). Its main mirrors upstream exactly until we need to tweak it, so it keeps upstream's README; its About line (labs) says why we fork it.",
+    "image-gen-mcp": "Archived.",
+    "drain-claims-probe": "Throwaway repository for testing issue claims; it needs no README header or social preview.",
+    "npm-advisories-probe": "Throwaway repository for testing the hourly npm advisory repair job (ourostack/ouroboros#4700); it needs no README header or social preview.",
+    "credit-line-probe": "Throwaway repository for testing how a released Desk merges the credit line Copilot's cloud requires (ourostack/desk#4107); it needs no README header or social preview.",
+    "npm:ouro.bot": "The ouro.bot npm wrapper ships no README; its page says so. If it ever ships one, add it here.",
+    "my-agent": "The companion to the blog post \"Just give the model a keyboard\" (https://ouroboros.bot/blog/build-ai-agent-from-scratch/): a tiny agent a reader studies line by line. Its own AGENTS.md allows no extra files, so it has no README and no header; its social preview carries the brand (social:my-agent).",
+    "ouro-current-fixture-android": "Test repository for Ouro Current: it pins Ouro UI for Android at an old release so Ouro Current has something to update. It carries no README header or social preview on purpose; its About line says what it is.",
+    "ouro-ui-nav-lab": "Throwaway mockups of ui.ouroboros.bot's header, to try on a phone (its README says it is not the site). It is archived once a design ships in ouro-ui, so it carries no README header or social preview.",
+    "ouro-current-fixture-windows": "Test repository for Ouro Current: it pins Ouro UI for Windows at an old release so Ouro Current has something to update. It carries no README header or social preview on purpose; its About line says what it is.",
+    "adoption-evidence": "Data repository for the Ouro UI adoption ledger (https://ui.ouroboros.bot/adoption/): private products' CI writes one JSON file each with its own deploy key, and the ledger reads them. Nobody browses it, so it carries no README header or social preview; its About line says what it is.",
+    "ourostack.github.io": "The organization's Pages site, created 2026-12-22 only to forward ourostack.github.io addresses that moved when gatefold was renamed anyhoo (Anyhoo 1.0's App Store listing links to them). Nobody browses it, so it carries no README header or social preview; its About line says what it is.",
+    "spoonjoy-apple-builds": "Build runner only: it holds one job that builds spoonjoy/spoonjoy-apple on GitHub's Macs, and no code. Nobody browses it, so it carries no README header or social preview; its About line says what it is."
+  },
+  "outOfScope": "App icons (Ouro MD's icon, the Apple apps' icons) are product identity, not brand surfaces; they are not changed by a brand update. GitHub organization avatar is the approved rich Ouro render (2026-10-14); the Ouro Labs enterprise shows the same render and is registered below as enterprise:avatar so the audit notices if they drift apart.",
+  "surfaces": [
+    {
+      "id": "social:my-agent",
+      "kind": "github-social-preview",
+      "repo": "ourostack/my-agent",
+      "image": "social/my-agent.jpg"
+    },
+    {
+      "id": "about:my-agent",
+      "kind": "github-about",
+      "repo": "ourostack/my-agent",
+      "family": "tools",
+      "homepage": "https://ouroboros.bot/blog/build-ai-agent-from-scratch/",
+      "held": "New repository (2026-11-19): its owner sets the ourostack topic, the homepage and the family property."
+    },
+    {
+      "id": "org:ourostack",
+      "kind": "github-org-profile",
+      "org": "ourostack",
+      "name": "Ouro",
+      "description": "Open-source tools for people and the agents who work beside them.",
+      "blog": "https://ouroboros.bot",
+      "pins": [
+        "desk",
+        "ouroboros",
+        "ouro-ui",
+        "ouro-md",
+        "anyhoo",
+        "m365crawl"
+      ],
+      "note": "The org page header and pins. No API sets these; a signed-in owner does (settings/profile, Customize pins)."
+    },
+    {
+      "id": "about:.github",
+      "kind": "github-about",
+      "repo": "ourostack/.github",
+      "family": "home",
+      "homepage": "https://github.com/ourostack"
+    },
+    {
+      "id": "about:ouroboros-website",
+      "kind": "github-about",
+      "repo": "ourostack/ouroboros-website",
+      "family": "home",
+      "homepage": "https://ouroboros.bot/"
+    },
+    {
+      "id": "about:ouro-apps-site",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-apps-site",
+      "family": "home",
+      "homepage": "https://ouroboros.bot/apps/"
+    },
+    {
+      "id": "about:ourostack.github.io",
+      "kind": "github-about",
+      "repo": "ourostack/ourostack.github.io",
+      "family": "home",
+      "homepage": "https://ouroboros.bot/"
+    },
+    {
+      "id": "about:ouroboros",
+      "kind": "github-about",
+      "repo": "ourostack/ouroboros",
+      "family": "ouroboros",
+      "homepage": "https://ouroboros.bot/"
+    },
+    {
+      "id": "about:ouroboros-skills",
+      "kind": "github-about",
+      "repo": "ourostack/ouroboros-skills",
+      "family": "ouroboros",
+      "homepage": "https://ouroboros.bot/lab/"
+    },
+    {
+      "id": "about:friends",
+      "kind": "github-about",
+      "repo": "ourostack/friends",
+      "family": "ouroboros",
+      "homepage": "https://ouroboros.bot/#friends"
+    },
+    {
+      "id": "about:friends-relay",
+      "kind": "github-about",
+      "repo": "ourostack/friends-relay",
+      "family": "ouroboros",
+      "homepage": "https://ouroboros.bot/#friends"
+    },
+    {
+      "id": "about:ouro-work-substrate",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-work-substrate",
+      "family": "ouroboros",
+      "homepage": "https://ouroboros.bot/lab/"
+    },
+    {
+      "id": "about:desk",
+      "kind": "github-about",
+      "repo": "ourostack/desk",
+      "family": "desk",
+      "homepage": "https://ouroboros.bot/desk/"
+    },
+    {
+      "id": "about:factory",
+      "kind": "github-about",
+      "repo": "ourostack/factory",
+      "family": "desk",
+      "homepage": "https://ourostack.github.io/factory/"
+    },
+    {
+      "id": "about:ouro-ui",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-ui",
+      "family": "ouro-ui",
+      "homepage": "https://ui.ouroboros.bot/"
+    },
+    {
+      "id": "about:ouro-ui-core",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-ui-core",
+      "family": "ouro-ui",
+      "homepage": "https://ui.ouroboros.bot/"
+    },
+    {
+      "id": "about:ouro-ui-apple",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-ui-apple",
+      "family": "ouro-ui",
+      "homepage": "https://ui.ouroboros.bot/"
+    },
+    {
+      "id": "about:ouro-ui-android",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-ui-android",
+      "family": "ouro-ui",
+      "homepage": "https://ui.ouroboros.bot/"
+    },
+    {
+      "id": "about:ouro-ui-windows",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-ui-windows",
+      "family": "ouro-ui",
+      "homepage": "https://ui.ouroboros.bot/"
+    },
+    {
+      "id": "about:ouro-md",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-md",
+      "family": "apps",
+      "homepage": "https://ouroboros.bot/ouro-md/"
+    },
+    {
+      "id": "about:anyhoo",
+      "kind": "github-about",
+      "repo": "ourostack/anyhoo",
+      "family": "apps",
+      "homepage": "https://mendelow.me/anyhoo/"
+    },
+    {
+      "id": "about:poopalz",
+      "kind": "github-about",
+      "repo": "ourostack/poopalz",
+      "family": "apps",
+      "homepage": "https://poopalz.com/",
+      "held": "New repository (2026-12-20): its owner sets the ourostack topic and the homepage (gh api -X PATCH repos/ourostack/poopalz -f homepage=https://poopalz.com/; gh api -X PUT repos/ourostack/poopalz/topics -f 'names[]=ourostack') and family=apps, then drops this hold."
+    },
+    {
+      "id": "about:app-services",
+      "kind": "github-about",
+      "repo": "ourostack/app-services",
+      "family": "tools"
+    },
+    {
+      "id": "about:get-the-app",
+      "kind": "github-about",
+      "repo": "ourostack/get-the-app",
+      "family": "tools",
+      "held": "New repository (2026-12-23): its owner sets the ourostack topic (gh api -X PUT repos/ourostack/get-the-app/topics -f 'names[]=ourostack') and family=tools, then drops this hold."
+    },
+    {
+      "id": "about:theonlywaytocook",
+      "kind": "github-about",
+      "repo": "ourostack/theonlywaytocook",
+      "family": "apps",
+      "homepage": "https://theonlywaytocook.com/",
+      "held": "New repository (2026-12-20): its owner sets the ourostack topic and the homepage (gh api -X PATCH repos/ourostack/theonlywaytocook -f homepage=https://theonlywaytocook.com/; gh api -X PUT repos/ourostack/theonlywaytocook/topics -f 'names[]=ourostack') and family=apps, then drops this hold."
+    },
+    {
+      "id": "about:flow-review",
+      "kind": "github-about",
+      "repo": "ourostack/flow-review",
+      "family": "tools",
+      "homepage": "https://ouroboros.bot/flow-review/"
+    },
+    {
+      "id": "about:m365crawl",
+      "kind": "github-about",
+      "repo": "ourostack/m365crawl",
+      "family": "tools",
+      "homepage": "https://github.com/ourostack/m365crawl/blob/main/docs/guide.md"
+    },
+    {
+      "id": "about:housesitter",
+      "kind": "github-about",
+      "repo": "ourostack/housesitter",
+      "family": "tools",
+      "homepage": "https://ouroboros.bot/housesitter/"
+    },
+    {
+      "id": "about:butler",
+      "kind": "github-about",
+      "repo": "ourostack/butler",
+      "family": "ouroboros",
+      "homepage": "https://ouroboros.bot/butler/"
+    },
+    {
+      "id": "about:shepherd",
+      "kind": "github-about",
+      "repo": "ourostack/shepherd",
+      "family": "tools",
+      "homepage": "https://ouroboros.bot/shepherd/"
+    },
+    {
+      "id": "about:hackamore",
+      "kind": "github-about",
+      "repo": "ourostack/hackamore",
+      "family": "ouro-ui",
+      "homepage": "https://github.com/ourostack/hackamore"
+    },
+    {
+      "id": "about:homebrew-tap",
+      "kind": "github-about",
+      "repo": "ourostack/homebrew-tap",
+      "family": "tools",
+      "homepage": ""
+    },
+    {
+      "id": "about:apple-distribution-kit",
+      "kind": "github-about",
+      "repo": "ourostack/apple-distribution-kit",
+      "family": "tools",
+      "homepage": ""
+    },
+    {
+      "id": "about:ouro-native-apple-app-shell",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-native-apple-app-shell",
+      "family": "tools",
+      "homepage": "https://github.com/ourostack/ouro-native-apple-app-shell/blob/main/docs/INDEX.md#third-app-adoption-quick-start"
+    },
+    {
+      "id": "about:cmux",
+      "kind": "github-about",
+      "repo": "ourostack/cmux",
+      "family": "labs",
+      "homepage": "https://cmux.com"
+    },
+    {
+      "id": "about:ouro-current-fixture-android",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-current-fixture-android",
+      "family": "ouro-ui"
+    },
+    {
+      "id": "about:drain-claims-probe",
+      "kind": "github-about",
+      "repo": "ourostack/drain-claims-probe",
+      "family": "tools",
+      "held": "Confirm the tools family and set the repository's topic and family property, then remove this hold."
+    },
+    {
+      "id": "about:npm-advisories-probe",
+      "kind": "github-about",
+      "repo": "ourostack/npm-advisories-probe",
+      "family": "tools",
+      "held": "Registered by brand/tools/register.mjs's convention (written by hand), so its job removes this entry once this throwaway repository is deleted. If the repository stays, set its topic and family property, then remove this hold."
+    },
+    {
+      "id": "about:credit-line-probe",
+      "kind": "github-about",
+      "repo": "ourostack/credit-line-probe",
+      "family": "desk",
+      "held": "Registered by brand/tools/register.mjs's convention (written by hand), so its job removes this entry once this throwaway repository is deleted. If the repository stays, set its topic and family property, then remove this hold."
+    },
+    {
+      "id": "about:ouro-current-fixture-windows",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-current-fixture-windows",
+      "family": "ouro-ui"
+    },
+    {
+      "id": "about:adoption-evidence",
+      "kind": "github-about",
+      "repo": "ourostack/adoption-evidence",
+      "family": "ouro-ui"
+    },
+    {
+      "id": "about:spoonjoy-apple-builds",
+      "kind": "github-about",
+      "repo": "ourostack/spoonjoy-apple-builds",
+      "family": "tools",
+      "homepage": "https://spoonjoy.app"
+    },
+    {
+      "id": "about:playwright",
+      "kind": "github-about",
+      "repo": "ourostack/playwright",
+      "family": "labs",
+      "homepage": "https://playwright.dev"
+    },
+    {
+      "id": "about:swift-toolkit",
+      "kind": "github-about",
+      "repo": "ourostack/swift-toolkit",
+      "family": "labs",
+      "homepage": "https://readium.org/swift-toolkit"
+    },
+    {
+      "id": "about:ouro-ui-nav-lab",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-ui-nav-lab",
+      "family": "ouro-ui",
+      "homepage": ""
+    },
+    {
+      "id": "about:playwright-focus-proof",
+      "kind": "github-about",
+      "repo": "ourostack/playwright-focus-proof",
+      "family": "labs",
+      "homepage": ""
+    },
+    {
+      "id": "about:ouro-workbench",
+      "kind": "github-about",
+      "repo": "ourostack/ouro-workbench",
+      "family": "labs",
+      "homepage": ""
+    },
+    {
+      "id": "about:hyperellipse",
+      "kind": "github-about",
+      "repo": "ourostack/hyperellipse",
+      "family": "labs",
+      "homepage": "https://hyperellipse.vercel.app"
+    },
+    {
+      "id": "about:drift",
+      "kind": "github-about",
+      "repo": "ourostack/drift",
+      "family": "apps",
+      "homepage": "https://mendelow.me/drift/",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-25): the family is a guess, so its owner checks it, adds the ourostack topic to the ones it has and sets family=apps or the right one, adds its line to profile/README.md, then drops this hold."
+    },
+    {
+      "id": "about:drift-remote",
+      "kind": "github-about",
+      "repo": "ourostack/drift-remote",
+      "family": "apps",
+      "homepage": "https://mendelow.me/drift/",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-08-12): the family is a guess, so its owner checks it, adds the ourostack topic to the ones it has and sets family=apps or the right one, adds its line to profile/README.md, then drops this hold."
+    },
+    {
+      "id": "about:queue-probe",
+      "kind": "github-about",
+      "repo": "ourostack/queue-probe",
+      "family": "apps",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-11-18): the family is a guess, so its owner checks it, adds the ourostack topic to the ones it has and sets family=apps or the right one, adds its line to profile/README.md, then drops this hold."
+    },
+    {
+      "id": "about:bluebubbles-helper",
+      "kind": "github-about",
+      "repo": "ourostack/bluebubbles-helper",
+      "family": "labs",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29): its owner adds the ourostack and labs topics to the ones it has and sets family=labs, adds its line to profile/README.md, then drops this hold."
+    },
+    {
+      "id": "about:visual-proof-probe",
+      "kind": "github-about",
+      "repo": "ourostack/visual-proof-probe",
+      "family": "apps",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29): the family is a guess, so its owner checks it, adds the ourostack topic to the ones it has and sets family=apps or the right one, adds its line to profile/README.md, then drops this hold."
+    },
+    {
+      "id": "about:throwaway-merge-queue-setting-trial",
+      "kind": "github-about",
+      "repo": "ourostack/throwaway-merge-queue-setting-trial",
+      "family": "apps",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29): the family is a guess, so its owner checks it, adds the ourostack topic to the ones it has and sets family=apps or the right one, adds its line to profile/README.md, then drops this hold."
+    },
+    {
+      "id": "profile",
+      "kind": "github-readme",
+      "repo": "ourostack/.github",
+      "path": "profile/README.md",
+      "header": "headers/ourostack.webp",
+      "note": "The organization profile at https://github.com/ourostack: a map of every repo by family. Its start cards use four product headers and the Labs section uses headers/labs.webp.",
+      "uses": [
+        "headers/desk.webp",
+        "headers/ouro-hx.webp",
+        "headers/ouro-md.webp",
+        "headers/ouroboros.webp",
+        "headers/labs.webp"
+      ]
+    },
+    {
+      "id": "enterprise:avatar",
+      "kind": "github-avatar",
+      "url": "https://avatars.githubusercontent.com/b/894615?v=4",
+      "mark": "ouro.png",
+      "servedSha256": "3ed593cd60f149b350e81053facb658d8787d1fb8352fb5079d2609156761d62",
+      "note": "The Ouro Labs enterprise's profile picture (https://github.com/enterprises/ouro/settings/profile). GitHub re-encodes an upload to 460x460, so servedSha256 is GitHub's re-encode of brand/ouro.png, the same bytes the ourostack organization avatar serves."
+    },
+    {
+      "id": "enterprise:readme",
+      "kind": "github-enterprise-readme",
+      "enterprise": "ouro",
+      "header": "headers/ourostack.webp",
+      "note": "The Ouro Labs enterprise README on https://github.com/enterprises/ouro. Reading it needs a token with read:enterprise, which CI's token lacks; without one the audit lists it as manual."
+    },
+    {
+      "id": "readme:.github",
+      "kind": "github-readme",
+      "repo": "ourostack/.github",
+      "header": "headers/ourostack.webp"
+    },
+    {
+      "id": "readme:cmux",
+      "kind": "github-readme",
+      "repo": "ourostack/cmux",
+      "header": "headers/labs.webp",
+      "note": "Our README on the fork's default branch, ouro; main stays a pure upstream mirror."
+    },
+    {
+      "id": "readme:apple-distribution-kit",
+      "kind": "github-readme",
+      "repo": "ourostack/apple-distribution-kit",
+      "header": "headers/apple-distribution-kit.webp"
+    },
+    {
+      "id": "readme:desk",
+      "kind": "github-readme",
+      "repo": "ourostack/desk",
+      "header": "headers/desk.webp"
+    },
+    {
+      "id": "readme:factory",
+      "kind": "github-readme",
+      "repo": "ourostack/factory",
+      "header": "headers/factory.webp"
+    },
+    {
+      "id": "readme:flow-review",
+      "kind": "github-readme",
+      "repo": "ourostack/flow-review",
+      "header": "headers/flow-review.webp"
+    },
+    {
+      "id": "readme:friends",
+      "kind": "github-readme",
+      "repo": "ourostack/friends",
+      "header": "headers/friends.webp"
+    },
+    {
+      "id": "readme:friends-relay",
+      "kind": "github-readme",
+      "repo": "ourostack/friends-relay",
+      "header": "headers/friends-relay.webp"
+    },
+    {
+      "id": "readme:anyhoo",
+      "kind": "github-readme",
+      "repo": "ourostack/anyhoo",
+      "header": "headers/gatefold.webp",
+      "note": "ourostack/gatefold was renamed ourostack/anyhoo. Its scene keeps the name gatefold: the art is unchanged, and ouroboros.bot/blog/ serves the same files under that name."
+    },
+    {
+      "id": "readme:poopalz",
+      "kind": "github-readme",
+      "repo": "ourostack/poopalz",
+      "header": "headers/ourostack.webp",
+      "held": "New repository (2026-12-20) with no scene of its own yet, so this entry carries the profile's header as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/poopalz adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:app-services",
+      "kind": "github-readme",
+      "repo": "ourostack/app-services",
+      "header": "headers/ourostack.webp",
+      "held": "New repository (2026-12-28) with no scene of its own yet, so this entry carries the profile's header as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/app-services adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:get-the-app",
+      "kind": "github-readme",
+      "repo": "ourostack/get-the-app",
+      "header": "headers/ourostack.webp",
+      "held": "New repository (2026-12-23) with no scene of its own yet, so this entry carries the profile's header as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/get-the-app adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:theonlywaytocook",
+      "kind": "github-readme",
+      "repo": "ourostack/theonlywaytocook",
+      "header": "headers/ourostack.webp",
+      "held": "New repository (2026-12-20) with no scene of its own yet, so this entry carries the profile's header as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/theonlywaytocook adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:hackamore",
+      "kind": "github-readme",
+      "repo": "ourostack/hackamore",
+      "header": "headers/hackamore.webp"
+    },
+    {
+      "id": "readme:homebrew-tap",
+      "kind": "github-readme",
+      "repo": "ourostack/homebrew-tap",
+      "header": "headers/homebrew-tap.webp"
+    },
+    {
+      "id": "readme:m365crawl",
+      "kind": "github-readme",
+      "repo": "ourostack/m365crawl",
+      "header": "headers/m365crawl.webp"
+    },
+    {
+      "id": "readme:housesitter",
+      "kind": "github-readme",
+      "repo": "ourostack/housesitter",
+      "header": "headers/housesitter.webp"
+    },
+    {
+      "id": "readme:butler",
+      "kind": "github-readme",
+      "repo": "ourostack/butler",
+      "header": "headers/butler.webp"
+    },
+    {
+      "id": "readme:shepherd",
+      "kind": "github-readme",
+      "repo": "ourostack/shepherd",
+      "header": "headers/shepherd.webp"
+    },
+    {
+      "id": "readme:ouro-apps-site",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-apps-site",
+      "header": "headers/ouro-apps-site.webp"
+    },
+    {
+      "id": "readme:ouro-md",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-md",
+      "header": "headers/ouro-md.webp"
+    },
+    {
+      "id": "readme:ouro-native-apple-app-shell",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-native-apple-app-shell",
+      "header": "headers/ouro-native-apple-app-shell.webp"
+    },
+    {
+      "id": "readme:ouro-ui",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-ui",
+      "header": "headers/ouro-hx.webp"
+    },
+    {
+      "id": "readme:ouro-ui-apple",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-ui-apple",
+      "header": "headers/ouro-ui-apple.webp"
+    },
+    {
+      "id": "readme:ouro-ui-android",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-ui-android",
+      "header": "headers/ouro-ui-android.webp"
+    },
+    {
+      "id": "readme:ouro-ui-windows",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-ui-windows",
+      "header": "headers/ouro-ui-windows.webp"
+    },
+    {
+      "id": "readme:ouro-ui-core",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-ui-core",
+      "header": "headers/ouro-ui-core.webp"
+    },
+    {
+      "id": "readme:ouro-work-substrate",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-work-substrate",
+      "header": "headers/ouro-work.webp"
+    },
+    {
+      "id": "readme:ouro-workbench",
+      "kind": "github-readme",
+      "repo": "ourostack/ouro-workbench",
+      "header": "headers/ouro-workbench.webp"
+    },
+    {
+      "id": "readme:ouroboros",
+      "kind": "github-readme",
+      "repo": "ourostack/ouroboros",
+      "header": "headers/ouroboros.webp"
+    },
+    {
+      "id": "readme:ouroboros-skills",
+      "kind": "github-readme",
+      "repo": "ourostack/ouroboros-skills",
+      "header": "headers/ouroboros-skills.webp"
+    },
+    {
+      "id": "readme:ouroboros-website",
+      "kind": "github-readme",
+      "repo": "ourostack/ouroboros-website",
+      "header": "headers/ouroboros-website.webp"
+    },
+    {
+      "id": "readme:playwright-focus-proof",
+      "kind": "github-readme",
+      "repo": "ourostack/playwright-focus-proof",
+      "header": "headers/playwright-focus-proof.webp"
+    },
+    {
+      "id": "readme:drift",
+      "kind": "github-readme",
+      "repo": "ourostack/drift",
+      "header": "headers/ourostack.webp",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-25) with no scene of its own yet, so this entry carries the profile's header as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/drift adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:drift-remote",
+      "kind": "github-readme",
+      "repo": "ourostack/drift-remote",
+      "header": "headers/ourostack.webp",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-08-12) with no scene of its own yet, so this entry carries the profile's header as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/drift-remote adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:queue-probe",
+      "kind": "github-readme",
+      "repo": "ourostack/queue-probe",
+      "header": "headers/ourostack.webp",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-11-18) with no scene of its own yet, so this entry carries the profile's header as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/queue-probe adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:bluebubbles-helper",
+      "kind": "github-readme",
+      "repo": "ourostack/bluebubbles-helper",
+      "header": "headers/ourostack.webp",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29) with no scene of its own yet, so this entry carries the profile's header as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/bluebubbles-helper adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:visual-proof-probe",
+      "kind": "github-readme",
+      "repo": "ourostack/visual-proof-probe",
+      "header": "headers/ourostack.webp",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29) with no scene of its own yet, so this entry carries the profile's header as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/visual-proof-probe adds the header block, then this hold goes."
+    },
+    {
+      "id": "readme:throwaway-merge-queue-setting-trial",
+      "kind": "github-readme",
+      "repo": "ourostack/throwaway-merge-queue-setting-trial",
+      "header": "headers/ourostack.webp",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29) with no scene of its own yet, so this entry carries the profile's header as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points header at it, and a README-only pull request in ourostack/throwaway-merge-queue-setting-trial adds the header block, then this hold goes."
+    },
+    {
+      "id": "social:.github",
+      "kind": "github-social-preview",
+      "repo": "ourostack/.github",
+      "image": "social/ourostack.jpg"
+    },
+    {
+      "id": "social:cmux",
+      "kind": "github-social-preview",
+      "repo": "ourostack/cmux",
+      "image": "social/labs.jpg"
+    },
+    {
+      "id": "social:apple-distribution-kit",
+      "kind": "github-social-preview",
+      "repo": "ourostack/apple-distribution-kit",
+      "image": "social/apple-distribution-kit.jpg"
+    },
+    {
+      "id": "social:desk",
+      "kind": "github-social-preview",
+      "repo": "ourostack/desk",
+      "image": "social/desk.jpg"
+    },
+    {
+      "id": "social:factory",
+      "kind": "github-social-preview",
+      "repo": "ourostack/factory",
+      "image": "social/factory.jpg"
+    },
+    {
+      "id": "social:flow-review",
+      "kind": "github-social-preview",
+      "repo": "ourostack/flow-review",
+      "image": "social/flow-review.jpg"
+    },
+    {
+      "id": "social:friends",
+      "kind": "github-social-preview",
+      "repo": "ourostack/friends",
+      "image": "social/friends.jpg"
+    },
+    {
+      "id": "social:friends-relay",
+      "kind": "github-social-preview",
+      "repo": "ourostack/friends-relay",
+      "image": "social/friends-relay.jpg"
+    },
+    {
+      "id": "social:anyhoo",
+      "kind": "github-social-preview",
+      "repo": "ourostack/anyhoo",
+      "image": "social/gatefold.jpg",
+      "note": "ourostack/gatefold was renamed ourostack/anyhoo. Its scene keeps the name gatefold: the art is unchanged, and ouroboros.bot/blog/ serves the same files under that name."
+    },
+    {
+      "id": "social:poopalz",
+      "kind": "github-social-preview",
+      "repo": "ourostack/poopalz",
+      "image": "social/ourostack.jpg",
+      "held": "New repository (2026-12-20) with no scene of its own yet, so this entry carries the profile's card as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/poopalz.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:app-services",
+      "kind": "github-social-preview",
+      "repo": "ourostack/app-services",
+      "image": "social/ourostack.jpg",
+      "held": "New repository (2026-12-28) with no scene of its own yet, so this entry carries the profile's card as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/app-services.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:get-the-app",
+      "kind": "github-social-preview",
+      "repo": "ourostack/get-the-app",
+      "image": "social/ourostack.jpg",
+      "held": "New repository (2026-12-23) with no scene of its own yet, so this entry carries the profile's card as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/get-the-app.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:theonlywaytocook",
+      "kind": "github-social-preview",
+      "repo": "ourostack/theonlywaytocook",
+      "image": "social/ourostack.jpg",
+      "held": "New repository (2026-12-20) with no scene of its own yet, so this entry carries the profile's card as a placeholder. Its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/theonlywaytocook.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:hackamore",
+      "kind": "github-social-preview",
+      "repo": "ourostack/hackamore",
+      "image": "social/hackamore.jpg"
+    },
+    {
+      "id": "social:homebrew-tap",
+      "kind": "github-social-preview",
+      "repo": "ourostack/homebrew-tap",
+      "image": "social/homebrew-tap.jpg"
+    },
+    {
+      "id": "social:m365crawl",
+      "kind": "github-social-preview",
+      "repo": "ourostack/m365crawl",
+      "image": "social/m365crawl.jpg"
+    },
+    {
+      "id": "social:housesitter",
+      "kind": "github-social-preview",
+      "repo": "ourostack/housesitter",
+      "image": "social/housesitter.jpg"
+    },
+    {
+      "id": "social:butler",
+      "kind": "github-social-preview",
+      "repo": "ourostack/butler",
+      "image": "social/butler.jpg"
+    },
+    {
+      "id": "social:shepherd",
+      "kind": "github-social-preview",
+      "repo": "ourostack/shepherd",
+      "image": "social/shepherd.jpg"
+    },
+    {
+      "id": "social:ouro-apps-site",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-apps-site",
+      "image": "social/ouro-apps-site.jpg"
+    },
+    {
+      "id": "social:ouro-md",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-md",
+      "image": "social/ouro-md.jpg"
+    },
+    {
+      "id": "social:ouro-native-apple-app-shell",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-native-apple-app-shell",
+      "image": "social/ouro-native-apple-app-shell.jpg"
+    },
+    {
+      "id": "social:ouro-ui",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-ui",
+      "image": "social/ouro-hx.jpg"
+    },
+    {
+      "id": "social:ouro-ui-apple",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-ui-apple",
+      "image": "social/ouro-ui-apple.jpg"
+    },
+    {
+      "id": "social:ouro-ui-android",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-ui-android",
+      "image": "social/ouro-ui-android.jpg"
+    },
+    {
+      "id": "social:ouro-ui-windows",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-ui-windows",
+      "image": "social/ouro-ui-windows.jpg"
+    },
+    {
+      "id": "social:ouro-ui-core",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-ui-core",
+      "image": "social/ouro-ui-core.jpg"
+    },
+    {
+      "id": "social:ouro-work-substrate",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-work-substrate",
+      "image": "social/ouro-work.jpg"
+    },
+    {
+      "id": "social:ouro-workbench",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouro-workbench",
+      "image": "social/ouro-workbench.jpg",
+      "held": "ourostack/ouro-workbench is archived, and GitHub refuses settings changes on an archived repository, so its social preview cannot be uploaded; unarchive it to upload, then remove this hold."
+    },
+    {
+      "id": "social:ouroboros",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouroboros",
+      "image": "social/ouroboros.jpg"
+    },
+    {
+      "id": "social:ouroboros-skills",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouroboros-skills",
+      "image": "social/ouroboros-skills.jpg"
+    },
+    {
+      "id": "social:ouroboros-website",
+      "kind": "github-social-preview",
+      "repo": "ourostack/ouroboros-website",
+      "image": "social/ouroboros-website.jpg"
+    },
+    {
+      "id": "social:playwright-focus-proof",
+      "kind": "github-social-preview",
+      "repo": "ourostack/playwright-focus-proof",
+      "image": "social/playwright-focus-proof.jpg"
+    },
+    {
+      "id": "social:drift",
+      "kind": "github-social-preview",
+      "repo": "ourostack/drift",
+      "image": "social/ourostack.jpg",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-25) with no scene of its own yet, so this entry carries the profile's card as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/drift.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:drift-remote",
+      "kind": "github-social-preview",
+      "repo": "ourostack/drift-remote",
+      "image": "social/ourostack.jpg",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-08-12) with no scene of its own yet, so this entry carries the profile's card as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/drift-remote.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:queue-probe",
+      "kind": "github-social-preview",
+      "repo": "ourostack/queue-probe",
+      "image": "social/ourostack.jpg",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-11-18) with no scene of its own yet, so this entry carries the profile's card as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/queue-probe.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:bluebubbles-helper",
+      "kind": "github-social-preview",
+      "repo": "ourostack/bluebubbles-helper",
+      "image": "social/ourostack.jpg",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29) with no scene of its own yet, so this entry carries the profile's card as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/bluebubbles-helper.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:visual-proof-probe",
+      "kind": "github-social-preview",
+      "repo": "ourostack/visual-proof-probe",
+      "image": "social/ourostack.jpg",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29) with no scene of its own yet, so this entry carries the profile's card as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/visual-proof-probe.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "social:throwaway-merge-queue-setting-trial",
+      "kind": "github-social-preview",
+      "repo": "ourostack/throwaway-merge-queue-setting-trial",
+      "image": "social/ourostack.jpg",
+      "held": "Registered by brand/tools/register.mjs (repository created 2026-12-29) with no scene of its own yet, so this entry carries the profile's card as a placeholder. If it needs no art, list it under excluded with the reason instead. Otherwise its scene is drawn with the prompt chain in brand/provenance.json and approved by Ari; the pull request that ships it points image at social/throwaway-merge-queue-setting-trial.jpg and drops this hold, and Shepherd's brand social previews job uploads it."
+    },
+    {
+      "id": "npm:@ouro.bot/cli",
+      "kind": "npm-readme",
+      "package": "@ouro.bot/cli",
+      "header": "headers/ouroboros.webp",
+      "updatesWith": "the next npm release of ourostack/ouroboros (the README ships in the package)"
+    },
+    {
+      "id": "npm:@ouro.bot/friends",
+      "kind": "npm-readme",
+      "package": "@ouro.bot/friends",
+      "header": "headers/friends.webp",
+      "updatesWith": "the next npm release of ourostack/friends"
+    },
+    {
+      "id": "site:ouroboros.bot",
+      "kind": "website",
+      "repo": "ourostack/ouroboros-website",
+      "origin": "https://ouroboros.bot",
+      "sitemap": "https://ouroboros.bot/sitemap-index.xml",
+      "copies": "public/brand/storybook",
+      "base": "/brand/storybook/",
+      "icon": "icons/ouro.svg",
+      "appleTouchIcon": "icons/ouro-180.png",
+      "og": "composed",
+      "pages": {
+        "/": {
+          "hero": "airship"
+        },
+        "/apps/": {
+          "hero": "ouro-apps-site"
+        },
+        "/approach/": {
+          "hero": "ouro-work"
+        },
+        "/brief/": {
+          "hero": "friends"
+        },
+        "/ouro-md/": {
+          "hero": "ouro-md"
+        },
+        "/ouro-md/download/": {
+          "hero": "ouro-md"
+        },
+        "/butler/": {
+          "hero": "butler"
+        },
+        "/housesitter/": {
+          "hero": "housesitter"
+        },
+        "/blog/": {
+          "hero": "gatefold"
+        },
+        "/blog/trust-the-agent/": {
+          "hero": "playwright-focus-proof"
+        },
+        "/blog/take-the-agents-seat/": {
+          "hero": "ouro-ui-apple"
+        },
+        "/blog/give-your-agent-a-home/": {
+          "hero": "ouro-native-apple-app-shell"
+        },
+        "/blog/what-is-agent-experience/": {
+          "hero": "ax-trail-map"
+        },
+        "/blog/designing-with-your-agent/": {
+          "hero": "ouro-workbench"
+        },
+        "/blog/stop-being-the-glue/": {
+          "hero": "glue-unstuck"
+        },
+        "/blog/build-ai-agent-from-scratch/": {
+          "hero": "agent-workbench"
+        },
+        "/lab/": {
+          "hero": "ouroboros"
+        },
+        "/lab/why/": {
+          "hero": "friends"
+        },
+        "/lab/story/": {
+          "hero": "ouro-native-apple-app-shell"
+        },
+        "/lab/what-is-an-agent-harness/": {
+          "hero": "factory"
+        },
+        "/lab/docs/": {
+          "hero": "m365crawl"
+        },
+        "/lab/how-desk-started/": {
+          "hero": "ouro-workbench"
+        },
+        "/lab/model-reviews/": {
+          "hero": "flow-review"
+        },
+        "/lab/docs/getting-started/": {
+          "hero": "ouro-ui-apple"
+        },
+        "/lab/docs/bundles-and-psyche/": {
+          "hero": "ouro-workbench"
+        },
+        "/lab/docs/continuity-and-memory/": {
+          "hero": "friends-relay"
+        },
+        "/lab/docs/architecture/": {
+          "hero": "factory"
+        },
+        "/lab/docs/tasks-and-work/": {
+          "hero": "playwright-focus-proof"
+        },
+        "/lab/docs/skills-and-prompts/": {
+          "hero": "ouroboros-skills"
+        }
+      }
+    },
+    {
+      "id": "site:desk.ouroboros.bot",
+      "kind": "website",
+      "repo": "ourostack/ouroboros-website",
+      "origin": "https://desk.ouroboros.bot",
+      "sitemap": "https://desk.ouroboros.bot/sitemap.xml",
+      "base": "https://ouroboros.bot/brand/storybook/",
+      "icon": "icons/ouro.svg",
+      "appleTouchIcon": "icons/ouro-180.png",
+      "og": "composed",
+      "pages": {
+        "/": {
+          "hero": "desk"
+        }
+      }
+    },
+    {
+      "id": "site:ui.ouroboros.bot",
+      "kind": "website",
+      "repo": "ourostack/ouro-ui",
+      "origin": "https://ui.ouroboros.bot",
+      "sitemap": "https://ui.ouroboros.bot/sitemap.xml",
+      "copies": "site/public/brand/storybook",
+      "base": "/brand/storybook/",
+      "icon": "icons/ouro-hx.svg",
+      "appleTouchIcon": "icons/ouro-hx-180.png",
+      "og": "composed",
+      "pages": {
+        "/": {
+          "hero": "ouro-hx"
+        },
+        "/apple/": {
+          "hero": "ouro-ui-apple"
+        },
+        "/docs/": {
+          "hero": "ouro-ui-core"
+        },
+        "/actions/": {
+          "hero": "actions"
+        },
+        "/composed-ui/": {
+          "hero": "composed-ui"
+        },
+        "/xray/": {
+          "hero": "xray"
+        },
+        "/hackamore/": {
+          "hero": "hackamore"
+        }
+      }
+    },
+    {
+      "id": "installer:ouroboros.bot/ouro-md-install.sh",
+      "kind": "note",
+      "note": "The Ouro MD installer at https://ouroboros.bot/ouro-md-install.sh and its release metadata at https://ouroboros.bot/ouro-md/stable.json carry no imagery. They are listed so a brand pass checks they still serve unchanged; the audit fetches them and fails only if they stop serving. Ouro MD's download page is https://ouroboros.bot/ouro-md/download/ (listed under site:ouroboros.bot); every old ouro.bot Ouro MD address 301s there.",
+      "check": [
+        "https://ouroboros.bot/ouro-md-install.sh",
+        "https://ouroboros.bot/ouro-md/stable.json"
+      ]
+    }
+  ],
+  "enterprise": "ouro",
+  "families": {
+    "$comment": "The family custom property's values and what each holds. labs = forks and experiments, tried in the open, not supported.",
+    "values": [
+      "home",
+      "ouroboros",
+      "desk",
+      "ouro-ui",
+      "apps",
+      "tools",
+      "labs"
+    ]
+  }
+}

@@ -1,0 +1,571 @@
+{
+  "_about": "Where each scene's subject sits, as an x centre in the 1536-pixel-wide header. derive.py cuts every derived crop around it. wide = the 2:1 social and 1.9:1 OG crops; phone = the 4:3 phone hero. Picked by eye on 2026-11-06 so Ouro and the product both stay in frame. Phone centres moved on 2026-11-06 so Ouro stands whole, tail and all, with about 96 px of scene to his right (measured from his green extent in each header); several canonical crops had him touching or past the right edge. phoneAspect (optional, default [4, 3]) widens the phone crop for a scene whose characters stand too far apart for 4:3; sites size the phone hero from the file's own width and height. A night scene (<scene>-dark) is cut with its day twin's centres; it gets its own entry only where its drawing sits differently. og (optional) moves the narrower 1.9:1 OG crop's centre on its own, where the 2:1 centre would cut a figure. wideFit \"whole\" (optional) makes the social and OG cards from the whole header under its real sky (brand/skies/<scene>.webp, from the master or an outpaint), cut to the card from the foot up, for a scene whose cast is wider than either card (render QA, 2026-11-14: these crops cut Ouro or a person at the edge). nightFromDay true (optional) builds the night twin's 4x master from this day's master given only the night header's light and colour (upscale.py, relight_transfer.py), so every large night size has the day's exact structure; set it for a night made by light transfer of its day, never for a night drawn on its own (2026-11-16: Real-ESRGAN run on day and night separately drew different texture and glyph-like specks in each). nightFromFlatDay \"flat/<scene>.webp\" (optional, instead of nightFromDay) builds it from Real-ESRGAN's 4x of that committed, flattened copy of the day (its sun pattern removed) given the night header's light and colour, for a night made by light transfer onto the flattened day: the day's 4x would bring its sun stripes back into every large night size. nightLights \"flat/<scene>-lights.png\" (optional, with nightFromFlatDay or nightFromDay) is a header-size mask over the night's small light sources (lit lamps, glowing eyes), where the night master keeps the night header's own pixels, because they are smaller than the transfer window. nightLightsMode \"ratio\" (optional, with nightLights; default \"header\") makes the mask keep the day's 4x master times the night header's per-channel gain over the day header, upsampled and smoothed without crossing the day master's edges (a guided filter, 9 px windows at 4x), instead of the night header's own Lanczos 4x, for a mask over a lit figure or lit edge whose outline must stay as sharp as the day's (2026-11-17: ouro-md's lamp-lit head went soft and stair-stepped at 4x in the default mode). nightLightsMode \"ratio-joint\" (optional, with nightLights) is that gain upsampled by joint bilateral upsampling on the day master instead of the guided filter, so each side of an outline takes its own side's light only: the guided filter left a band of the other side's light along an outline that Real-ESRGAN drew sharper than the header (2026-12-12: app-shell Ouro's head-top edge spread over 6 px at 3072 wide and kept 20% of the day's edge in the WebP night, floor 25%; 31% in ratio-joint). nightFigureCorrection true (optional, with nightFromDay or nightFromFlatDay; requires brand/figures/<scene>.json) multiplies the transfer inside the registered figures and within 36 px outside them (at 1536 wide, fading out over 12 px) by a per-side log light gain to match the night header, smooth inside the figures and smooth outside them and stepping only at the day master's edges, extends the corrected backdrop across the 3 px outer margin, and unmixes edge-zone pixels (2 px inside to 3 px outside) along the day figure-backdrop line by projection (upscale.py), removing the halo and rim glare relight_transfer leaves around figures whose contrast inverts against the sky. A night built from a flat day must have no hard straight step in its sky that the day doesn't explain: brand/tools/sky_seams.py checks every nightFromDay and nightFromFlatDay night's 3072 px scene in the required upscale-tests check (2026-11-18: ouro-work's flat day kept the clipped sun's flat top and a hard corner beside it, which read as a dark box in the night). cardY (optional) is a y centre in the header for the social and OG cards of a header taller than the card (a 3:2 chapter picture, 1536x1024): the card is then a full-width band around it instead of a full-height window around wide or og (default: the header's middle). esrganMix (optional, 0.5 to 1, default 1) makes the scene's 4x master that share of Real-ESRGAN's 4x and the rest the same source's Lanczos 4x (upscale.py records it, and audit.mjs checks the master was built with it), for a scene whose soft, out-of-focus backdrop Real-ESRGAN redraws with crisp lines and grain the picture lacks, after --tta alone left it under the SSIM floor (2026-12-12: m365crawl's catalogue-drawer wall, 0.9347 with --tta, 0.9522 at 0.8); the floor still applies to the mix.",
+  "ourostack": {
+    "wide": 765,
+    "phone": 765,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "nightFromFlatDay": "flat/ourostack.webp",
+    "nightLights": "flat/ourostack-lights.png"
+  },
+  "desk": {
+    "wide": 796,
+    "phone": 796,
+    "phoneAspect": [
+      4,
+      3
+    ],
+    "nightFromFlatDay": "flat/desk.webp",
+    "nightLights": "flat/desk-lights.png"
+  },
+  "ouro-hx": {
+    "wide": 800,
+    "phone": 800,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "nightFromFlatDay": "flat/ouro-hx.webp",
+    "nightLights": "flat/ouro-hx-lights.png"
+  },
+  "ouro-md": {
+    "wide": 780,
+    "phone": 780,
+    "phoneAspect": [
+      4,
+      3
+    ],
+    "nightFromFlatDay": "flat/ouro-md.webp",
+    "nightLights": "flat/ouro-md-lights.png"
+  },
+  "ouroboros": {
+    "wide": 719,
+    "phone": 719,
+    "nightFromFlatDay": "flat/ouroboros.webp",
+    "nightLights": "flat/ouroboros-lights.png"
+  },
+  "ouroboros-website": {
+    "wide": 672,
+    "phone": 630,
+    "nightFromDay": true
+  },
+  "apple-distribution-kit": {
+    "wide": 660,
+    "og": 630,
+    "phone": 787,
+    "nightFromDay": true,
+    "nightLights": "flat/apple-distribution-kit-lights.png",
+    "nightLightsMode": "ratio-joint"
+  },
+  "butler": {
+    "wide": 591,
+    "og": 788,
+    "phone": 754,
+    "nightFromDay": true,
+    "nightLights": "flat/butler-lights.png",
+    "nightLightsMode": "ratio"
+  },
+  "factory": {
+    "wide": 720,
+    "phone": 720,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "og": 690,
+    "nightFromFlatDay": "flat/factory.webp",
+    "nightLights": "flat/factory-lights.png",
+    "nightLightsMode": "ratio",
+    "nightFigureCorrection": true
+  },
+  "flow-review": {
+    "wide": 713,
+    "phone": 713,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "nightFromFlatDay": "flat/flow-review.webp"
+  },
+  "friends-relay": {
+    "wide": 776,
+    "phone": 776,
+    "wideFit": "whole",
+    "phoneAspect": [
+      4,
+      3
+    ],
+    "nightFromFlatDay": "flat/friends-relay.webp",
+    "nightLights": "flat/friends-relay-lights.png"
+  },
+  "friends": {
+    "wide": 765,
+    "phone": 765,
+    "nightFromDay": true,
+    "nightLights": "flat/friends-lights.png",
+    "nightLightsMode": "ratio"
+  },
+  "gatefold": {
+    "wide": 740,
+    "phone": 740,
+    "nightFromFlatDay": "flat/gatefold.webp",
+    "nightLights": "flat/gatefold-lights.png",
+    "nightLightsMode": "ratio",
+    "nightFigureCorrection": true
+  },
+  "homebrew-tap": {
+    "wide": 778,
+    "phone": 778,
+    "nightFromDay": true,
+    "nightLights": "flat/homebrew-tap-lights.png",
+    "nightLightsMode": "ratio-joint"
+  },
+  "m365crawl": {
+    "wide": 800,
+    "phone": 749,
+    "esrganMix": 0.8,
+    "nightFromDay": true,
+    "nightLights": "flat/m365crawl-lights.png",
+    "nightLightsMode": "ratio-joint"
+  },
+  "ouro-apps-site": {
+    "wide": 706,
+    "phone": 706,
+    "nightFromFlatDay": "flat/ouro-apps-site.webp",
+    "nightLights": "flat/ouro-apps-site-lights.png",
+    "nightLightsMode": "ratio",
+    "nightFigureCorrection": true
+  },
+  "ouro-native-apple-app-shell": {
+    "wide": 700,
+    "og": 740,
+    "phone": 730,
+    "nightFromDay": true,
+    "nightLights": "flat/ouro-native-apple-app-shell-lights.png",
+    "nightLightsMode": "ratio-joint"
+  },
+  "ouro-ui-apple": {
+    "wide": 742,
+    "phone": 742,
+    "phoneAspect": [
+      4,
+      3
+    ],
+    "nightFromFlatDay": "flat/ouro-ui-apple.webp",
+    "nightLights": "flat/ouro-ui-apple-lights.png"
+  },
+  "ouro-ui-core": {
+    "wide": 720,
+    "phone": 720,
+    "phoneAspect": [
+      4,
+      3
+    ],
+    "nightFromFlatDay": "flat/ouro-ui-core.webp",
+    "nightLights": "flat/ouro-ui-core-lights.png"
+  },
+  "ouro-work": {
+    "wide": 830,
+    "phone": 830,
+    "phoneAspect": [
+      16,
+      9
+    ],
+    "nightFromFlatDay": "flat/ouro-work.webp",
+    "nightLights": "flat/ouro-work-lights.png",
+    "nightLightsMode": "ratio",
+    "nightFigureCorrection": true
+  },
+  "ouro-workbench": {
+    "wide": 931,
+    "phone": 744,
+    "og": 572,
+    "nightFromFlatDay": "flat/ouro-workbench.webp",
+    "nightLights": "flat/ouro-workbench-lights.png",
+    "nightLightsMode": "ratio",
+    "nightFigureCorrection": true
+  },
+  "ouroboros-skills": {
+    "wide": 788,
+    "phone": 788,
+    "phoneAspect": [
+      4,
+      3
+    ],
+    "nightFromFlatDay": "flat/ouroboros-skills.webp",
+    "nightLights": "flat/ouroboros-skills-lights.png"
+  },
+  "playwright-focus-proof": {
+    "wide": 734,
+    "phone": 734,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "wideFit": "whole",
+    "nightFromDay": true
+  },
+  "shepherd": {
+    "wide": 821,
+    "phone": 821,
+    "phoneAspect": [
+      12,
+      5
+    ],
+    "wideFit": "whole",
+    "nightFromDay": true
+  },
+  "labs": {
+    "wide": 730,
+    "phone": 730,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "nightFromFlatDay": "flat/labs.webp",
+    "nightLights": "flat/labs-lights.png"
+  },
+  "housesitter": {
+    "wide": 803,
+    "phone": 803,
+    "phoneAspect": [
+      16,
+      9
+    ],
+    "nightFromDay": true
+  },
+  "agent-workbench": {
+    "wide": 940,
+    "phone": 790,
+    "og": 962,
+    "nightFromFlatDay": "flat/agent-workbench.webp",
+    "nightLights": "flat/agent-workbench-lights.png",
+    "nightLightsMode": "ratio",
+    "nightFigureCorrection": true
+  },
+  "ouro-ui-apple-dark": {
+    "wide": 742,
+    "phone": 742,
+    "phoneAspect": [
+      4,
+      3
+    ]
+  },
+  "workshop": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      5,
+      3
+    ],
+    "nightFromFlatDay": "flat/workshop.webp",
+    "nightLights": "flat/workshop-lights.png",
+    "nightLightsMode": "ratio"
+  },
+  "workshop-dark": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      5,
+      3
+    ]
+  },
+  "ax-trail-map": {
+    "wide": 660,
+    "phone": 742,
+    "phoneAspect": [
+      5,
+      3
+    ],
+    "nightFromDay": true
+  },
+  "glue-unstuck": {
+    "wide": 770,
+    "phone": 770,
+    "phoneAspect": [
+      4,
+      3
+    ],
+    "nightFromFlatDay": "flat/glue-unstuck.webp",
+    "nightLights": "flat/glue-unstuck-lights.png"
+  },
+  "ouro-ui-android": {
+    "wide": 720,
+    "phone": 720,
+    "phoneAspect": [
+      5,
+      3
+    ],
+    "nightFromFlatDay": "flat/ouro-ui-android.webp",
+    "nightLights": "flat/ouro-ui-android-lights.png"
+  },
+  "ouro-ui-windows": {
+    "wide": 735,
+    "phone": 735,
+    "phoneAspect": [
+      16,
+      9
+    ],
+    "nightFromFlatDay": "flat/ouro-ui-windows.webp",
+    "nightLights": "flat/ouro-ui-windows-lights.png"
+  },
+  "airship": {
+    "wide": 610,
+    "phone": 680,
+    "og": 620,
+    "nightFromFlatDay": "flat/airship.webp",
+    "nightLights": "flat/airship-lights.png"
+  },
+  "chart-room": {
+    "wide": 765,
+    "phone": 765,
+    "phoneAspect": [
+      12,
+      5
+    ],
+    "og": 765,
+    "nightFromFlatDay": "flat/chart-room.webp",
+    "nightLights": "flat/chart-room-lights.png",
+    "nightLightsMode": "ratio"
+  },
+  "airship-line": {
+    "wide": 760,
+    "phone": 760,
+    "phoneAspect": [
+      12,
+      5
+    ],
+    "og": 760,
+    "nightFromFlatDay": "flat/airship-line.webp",
+    "nightLights": "flat/airship-line-lights.png"
+  },
+  "slugger-balloon": {
+    "wide": 840,
+    "phone": 840,
+    "og": 840,
+    "nightFromFlatDay": "flat/slugger-balloon.webp",
+    "nightLights": "flat/slugger-balloon-lights.png"
+  },
+  "airship-moored": {
+    "wide": 720,
+    "phone": 720,
+    "phoneAspect": [
+      12,
+      5
+    ],
+    "og": 720,
+    "wideFit": "whole",
+    "nightFromDay": true
+  },
+  "butler-steady": {
+    "wide": 777,
+    "phone": 777,
+    "phoneAspect": [
+      12,
+      5
+    ],
+    "og": 777,
+    "nightFromFlatDay": "flat/butler-steady.webp",
+    "nightLights": "flat/butler-steady-lights.png"
+  },
+  "garden-line": {
+    "wide": 680,
+    "phone": 691,
+    "phoneAspect": [
+      12,
+      5
+    ],
+    "og": 650,
+    "nightFromFlatDay": "flat/garden-line.webp",
+    "nightLights": "flat/garden-line-lights.png"
+  },
+  "nautilus-shipyard": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512,
+    "nightFromFlatDay": "flat/nautilus-shipyard.webp",
+    "nightLights": "flat/nautilus-shipyard-lights.png"
+  },
+  "nautilus-squid": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512,
+    "nightFromFlatDay": "flat/nautilus-squid.webp",
+    "nightLights": "flat/nautilus-squid-lights.png"
+  },
+  "nautilus-library": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512,
+    "nightFromFlatDay": "flat/nautilus-library.webp",
+    "nightLights": "flat/nautilus-library-lights.png"
+  },
+  "nautilus": {
+    "wide": 760,
+    "phone": 760,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "og": 760,
+    "nightFromFlatDay": "flat/nautilus.webp",
+    "nightLights": "flat/nautilus-lights.png"
+  },
+  "nautilus-porthole": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512,
+    "nightFromDay": true
+  },
+  "nautilus-porthole-free": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512,
+    "nightFromDay": true
+  },
+  "nautilus-organ": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512,
+    "nightFromDay": true
+  },
+  "nautilus-organ-playing": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512,
+    "nightFromDay": true
+  },
+  "nautilus-shipyard-afloat": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512
+  },
+  "nautilus-library-planned": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512
+  },
+  "nautilus-squid-free": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512
+  },
+  "nautilus-organ-asleep": {
+    "wide": 768,
+    "phone": 768,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "og": 768,
+    "cardY": 512
+  },
+  "my-agent": {
+    "wide": 744,
+    "phone": 744,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "nightFromFlatDay": "flat/my-agent.webp",
+    "nightLights": "flat/my-agent-lights.png"
+  },
+  "my-agent-dark": {
+    "wide": 744,
+    "phone": 744,
+    "phoneAspect": [
+      2,
+      1
+    ]
+  },
+  "actions": {
+    "wide": 900,
+    "phone": 930,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "og": 920,
+    "nightFromDay": true
+  },
+  "composed-ui": {
+    "wide": 760,
+    "phone": 720,
+    "phoneAspect": [
+      3,
+      2
+    ],
+    "nightFromDay": true
+  },
+  "xray": {
+    "wide": 900,
+    "phone": 922,
+    "phoneAspect": [
+      2,
+      1
+    ],
+    "og": 920,
+    "nightFromDay": true
+  },
+  "hackamore": {
+    "wide": 820,
+    "phone": 820,
+    "phoneAspect": [
+      8,
+      5
+    ],
+    "nightFromDay": true
+  }
+}
