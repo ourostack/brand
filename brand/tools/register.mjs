@@ -183,7 +183,7 @@ async function main() {
     if (out.errors) throw new Error(`GraphQL: ${JSON.stringify(out.errors).slice(0, 300)}`);
     return out.data;
   };
-  await run({ repo: process.env.GITHUB_REPOSITORY ?? "ourostack/.github", dry: process.argv.includes("--dry-run"), call, graphql });
+  await run({ repo: process.env.GITHUB_REPOSITORY ?? "ourostack/brand", dry: process.argv.includes("--dry-run"), call, graphql });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -3,7 +3,7 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import { canonicalUrl } from "./canonical.mjs";
 
-const RAW = "https://raw.githubusercontent.com/ourostack/.github/main/brand/";
+const RAW = "https://raw.githubusercontent.com/ourostack/brand/main/brand/";
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 
 // A raw CDN right after a merge: the branch URL still answers with the previous bytes, a commit URL never does.
@@ -20,5 +20,5 @@ test("the commit under audit is read at its own URL, not through main's cached o
 
 test("with no commit the URL is main's", () => {
   assert.equal(canonicalUrl(RAW, "a.png", ""), RAW + "a.png");
-  assert.equal(canonicalUrl(RAW, "a.png", "abc"), "https://raw.githubusercontent.com/ourostack/.github/abc/brand/a.png");
+  assert.equal(canonicalUrl(RAW, "a.png", "abc"), "https://raw.githubusercontent.com/ourostack/brand/abc/brand/a.png");
 });

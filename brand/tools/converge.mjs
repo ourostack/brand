@@ -34,7 +34,7 @@ export function decide({ report, issue, lastKey }) {
 
 export function render(items, key) {
   const lines = items.map((i) => `- \`${i.id}\`: ${i.problems?.[0] ?? "stale"}${i.problems?.length > 1 ? ` (+${i.problems.length - 1} more)` : ""}${i.status === "unregistered" ? ` (To add: ${i.fix})` : ""}`);
-  return `These surfaces are still stale on main, past the time their automatic sync is allowed (the audit run: ${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${process.env.GITHUB_REPOSITORY ?? "ourostack/.github"}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}).\n\n${lines.join("\n")}\n\nRun \`node brand/tools/audit.mjs --format text\` for each fix; a \`social:\` one is \`node brand/tools/upload-social-previews.mjs\` from a machine with a signed-in browser (tools/github-browser). This issue closes itself when the audit is green.\n\n<!-- brand-converge: ${key} -->`;
+  return `These surfaces are still stale on main, past the time their automatic sync is allowed (the audit run: ${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${process.env.GITHUB_REPOSITORY ?? "ourostack/brand"}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}).\n\n${lines.join("\n")}\n\nRun \`node brand/tools/audit.mjs --format text\` for each fix; a \`social:\` one is \`node brand/tools/upload-social-previews.mjs\` from a machine with a signed-in browser (ourostack/.github's tools/github-browser). This issue closes itself when the audit is green.\n\n<!-- brand-converge: ${key} -->`;
 }
 
 export async function gh(path, { method = "GET", body, token, doFetch = fetch, sleep } = {}) {
@@ -54,7 +54,7 @@ const lastMarker = (text) => [...(text ?? "").matchAll(MARK)].map((m) => m[1]).p
 async function main() {
   const token = process.env.GH_TOKEN;
   const dry = process.argv.includes("--dry-run");
-  const repo = process.env.GITHUB_REPOSITORY ?? "ourostack/.github";
+  const repo = process.env.GITHUB_REPOSITORY ?? "ourostack/brand";
   if (!token) {
     console.error("Set GH_TOKEN.");
     process.exit(3);

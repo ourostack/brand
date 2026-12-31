@@ -49,12 +49,12 @@ async function go({ text = source, repos = [repo(NEW)], pr, closed = [], reviews
   const everyone = [...new Set(real.surfaces.filter((s) => s.repo).map((s) => s.repo.split("/")[1]))].filter((n) => !repos.some((r) => r.name === n)).map((n) => repo(n, { archived: true }));
   const open = pr && { state: "open", number: 9, node_id: "PR9", body: `x\n\n<!-- register: ${NEW} -->`, comments: 0, review_comments: 0, commits: 1, draft: false, mergeable: true, auto_merge: {}, head: { sha: "c1" }, ...pr };
   const call = async (path, { method = "GET", body } = {}) => {
-    if (method !== "GET") did.push([`${method} ${path.replace("/repos/ourostack/.github", "")}`, body]);
+    if (method !== "GET") did.push([`${method} ${path.replace("/repos/ourostack/brand", "")}`, body]);
     if (path.includes("/contents/")) return { content: Buffer.from(text).toString("base64") };
     if (path.includes("/git/ref/")) return { object: { sha: "main1" } };
     if (path.startsWith("/orgs/")) return [...everyone, ...repos];
     if (path.includes("/issues?")) return closed;
-    if (path.includes("/pulls?")) return [{ number: 8, head: { ref: "somebody-elses" } }, ...(open ? [{ ...open, head: { ref: "register-repositories-1", repo: { full_name: "ourostack/.github" } } }] : [])];
+    if (path.includes("/pulls?")) return [{ number: 8, head: { ref: "somebody-elses" } }, ...(open ? [{ ...open, head: { ref: "register-repositories-1", repo: { full_name: "ourostack/brand" } } }] : [])];
     if (path.endsWith("/reviews")) return reviews;
     if (path.includes("/events")) return events;
     if (path.includes("/pulls/")) return open;
@@ -67,7 +67,7 @@ async function go({ text = source, repos = [repo(NEW)], pr, closed = [], reviews
     did.push([name]);
     if (name === refuse?.on) throw new Error(refuse.says);
   };
-  const action = await run({ repo: "ourostack/.github", call, graphql, now: new Date("2026-12-27T00:00:00Z"), log: () => {}, ...over });
+  const action = await run({ repo: "ourostack/brand", call, graphql, now: new Date("2026-12-27T00:00:00Z"), log: () => {}, ...over });
   return { action, did, steps: did.map(([d]) => d) };
 }
 const OPENS = ["POST /git/trees", "POST /git/commits", "POST /git/refs", "POST /pulls", "POST /issues/10/labels", "enablePullRequestAutoMerge"];
