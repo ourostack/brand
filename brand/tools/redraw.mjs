@@ -25,30 +25,37 @@ export function oldLinks(text) {
 // A repository that is gone or private, so its README can't be read however often this runs.
 export class Unreadable extends Error {}
 
+// Runs work on every item, at most 8 at once, so redrawing hundreds of pictures doesn't get this refused.
+async function eachOf(items, work) {
+  const waiting = [...items];
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (waiting.length > 0) await work(waiting.shift());
+  }));
+}
+
 // surfaces: the registry's. changed: files this pull request changes, relative to brand/.
 // readme(surface): its text. outdated(path): whether the old address still serves this file, with other bytes than are here now.
-// READMEs are read only when a picture they could show from there is redrawn, so another repository's state never blocks other work.
+// READMEs are read only when a picture they could show from there is redrawn, so another repository's state blocks nothing but redraws.
 export async function blocked({ surfaces, changed, readme, outdated }) {
   const problems = [];
   const byHand = [];
   const pictures = changed.filter((path) => /\.(webp|png|jpe?g|svg|avif|gif)$/.test(path));
-  const redrawn = new Set((await Promise.all(pictures.map(async (path) => ((await outdated(path)) ? path : null)))).filter(Boolean));
+  const redrawn = new Set();
+  await eachOf(pictures, async (path) => { if (await outdated(path)) redrawn.add(path); });
   if (redrawn.size === 0) return { problems, byHand };
-  await Promise.all(
-    surfaces.map(async (s) => {
-      if (s.kind === "github-enterprise-readme" && redrawn.has(s.header)) byHand.push({ id: s.id, path: s.header });
-      if (s.kind !== "github-readme") return;
-      let text;
-      try {
-        text = await readme(s);
-      } catch (error) {
-        if (!(error instanceof Unreadable)) throw error;
-        problems.push({ id: s.id, repo: s.repo, unreadable: true });
-        return;
-      }
-      for (const path of oldLinks(text)) if (redrawn.has(path)) problems.push({ id: s.id, repo: s.repo, path });
-    }),
-  );
+  await eachOf(surfaces, async (s) => {
+    if (s.kind === "github-enterprise-readme" && redrawn.has(s.header)) byHand.push({ id: s.id, path: s.header });
+    if (s.kind !== "github-readme") return;
+    let text;
+    try {
+      text = await readme(s);
+    } catch (error) {
+      if (!(error instanceof Unreadable)) throw error;
+      problems.push({ id: s.id, repo: s.repo, unreadable: true });
+      return;
+    }
+    for (const path of oldLinks(text)) if (redrawn.has(path)) problems.push({ id: s.id, repo: s.repo, path });
+  });
   return { problems, byHand };
 }
 

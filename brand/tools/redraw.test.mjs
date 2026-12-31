@@ -60,6 +60,21 @@ test("a repository that is gone holds up only a redraw, and is named", async () 
   assert.deepEqual((await gone(["headers/desk.webp"], true, surfaces.filter((s) => s.id !== "readme:other"))).problems, [moveFirst]);
 });
 
+test("redrawing hundreds of pictures asks for a few at a time, and still finds the one a README shows", async () => {
+  let open = 0;
+  const busy = async (answer) => {
+    if (++open > 8) throw new Error("answered 429");
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    open--;
+    return answer;
+  };
+  const many = Array.from({ length: 600 }, (_, i) => `scenes/s${i}.webp`);
+  const list = Array.from({ length: 60 }, (_, i) => ({ id: `readme:${i}`, kind: "github-readme", repo: `ourostack/r${i}` }));
+  const check = (text) => blocked({ surfaces: list, changed: many, readme: (s) => busy(s.id === "readme:41" ? text : ""), outdated: () => busy(true) });
+  assert.deepEqual((await check("")).problems, []);
+  assert.deepEqual((await check(`${OLD_RAW}scenes/s599.webp`)).problems, [{ id: "readme:41", repo: "ourostack/r41", path: "scenes/s599.webp" }]);
+});
+
 test("every way a README can link the old main is found, and a pinned commit isn't one", () => {
   const p = "headers/desk.webp";
   for (const link of [
