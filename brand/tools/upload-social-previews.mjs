@@ -5,16 +5,18 @@
 //   node brand/tools/upload-social-previews.mjs            # every stale social preview
 //   node brand/tools/upload-social-previews.mjs desk ouroboros
 //
-// It never signs in and never types a password. Through tools/github-browser/browser.mjs it copies the sign-in files of the local
+// It never signs in and never types a password. Through ourostack/.github's tools/github-browser/browser.mjs (fetched for the run,
+// or read from GITHUB_BROWSER_DIR) it copies the sign-in files of the local
 // Microsoft Edge profile (EDGE_PROFILE, default ~/Library/Application Support/Microsoft Edge/Default)
 // into a scratch folder, opens Edge on that copy in the background, and stops with exit 3 if
 // GITHUB_USER (default arimendelow) is neither signed in there nor in GitHub's account switcher: add it in
 // that Edge profile once, then rerun. Needs `playwright` (npm i -g playwright) and Edge.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const BRAND = join(dirname(fileURLToPath(import.meta.url)), "..");
 const registry = JSON.parse(readFileSync(join(BRAND, "surfaces.json"), "utf8"));
@@ -40,7 +42,16 @@ if (!jobs.length) {
   process.exit(0);
 }
 
-const { openAs } = await import("../../tools/github-browser/browser.mjs");
+let browserDir = process.env.GITHUB_BROWSER_DIR && resolve(process.env.GITHUB_BROWSER_DIR);
+if (!browserDir) {
+  const from = mkdtempSync(join(tmpdir(), "github-browser-"));
+  process.on("exit", () => rmSync(from, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", ["-C", from, ...args], { stdio: ["ignore", "ignore", "inherit"] });
+  git("clone", "--quiet", "--depth", "1", "--filter=blob:none", "--sparse", "https://github.com/ourostack/.github.git", ".");
+  git("sparse-checkout", "set", "tools/github-browser");
+  browserDir = join(from, "tools/github-browser");
+}
+const { openAs } = await import(pathToFileURL(join(browserDir, "browser.mjs")).href);
 let code = 0;
 let closeBrowser = async () => {};
 try {

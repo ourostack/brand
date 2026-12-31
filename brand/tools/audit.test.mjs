@@ -69,3 +69,32 @@ globalThis.fetch = async (url) => {
   assert.ok(problems.some((p) => /public\/brand\/storybook\/icons\/ouro\.svg is not brand\/icons\/ouro\.svg \(git blob/.test(p)), problems.join("\n"));
   assert.ok(problems.some((p) => /made-up\.webp, which is not a brand file/.test(p)));
 });
+
+// The art moved here from ourostack/.github (ourostack/.github#726), and the READMEs that linked it there still do.
+test("a README that links the art's old home counts only while the file there has today's bytes", async () => {
+  const registry = JSON.parse(fs.readFileSync(new URL("../surfaces.json", import.meta.url), "utf8"));
+  const { header } = registry.surfaces.find((s) => s.id === "readme:desk");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "brand-audit-old-home-"));
+  const at = (repo) => `https://raw.githubusercontent.com/ourostack/${repo}/main/brand/${header}`;
+  const readme = async (link, served) => {
+    const preload = path.join(dir, "fake-github.mjs");
+    fs.writeFileSync(preload, `globalThis.fetch = async (url) => {
+  url = String(url);
+  if (url.endsWith("/repos/ourostack/desk/readme")) return Response.json({ content: Buffer.from(${JSON.stringify(`<img src="${link}">`)}).toString("base64") });
+  if (url === ${JSON.stringify(at(".github"))}) return ${served};
+  return new Response("", { status: 404 });
+};
+`);
+    const args = ["--import", preload, fileURLToPath(new URL("./audit.mjs", import.meta.url)), "--only", "readme:desk", "--format", "json"];
+    const stdout = await new Promise((r) => execFile("node", args, { timeout: 15000, env: { ...process.env, GH_TOKEN: "unused" } }, (err, out) => r(out)));
+    return JSON.parse(stdout).items.find((i) => i.id === "readme:desk").problems;
+  };
+  const today = `new Response(Buffer.from(${JSON.stringify(fs.readFileSync(new URL(`../${header}`, import.meta.url)).toString("base64"))}, "base64"))`;
+  assert.deepEqual(await readme(at(".github"), today), []);
+  assert.deepEqual(await readme(at("brand"), "new Response('gone', { status: 404 })"), []);
+  const [outdated] = await readme(at(".github"), "new Response('an older picture')");
+  assert.match(outdated, /is not brand\/.*; link https:\/\/raw\.githubusercontent\.com\/ourostack\/brand\/main\/brand\//);
+  const [other] = await readme(at(".github").replace(header, "headers/another.webp"), today);
+  assert.match(other, /README header is brand\/headers\/another\.webp, want brand\//);
+  fs.rmSync(dir, { recursive: true });
+});

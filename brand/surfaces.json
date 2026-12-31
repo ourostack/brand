@@ -1,7 +1,7 @@
 {
-  "$comment": "Every surface a branding update must reach. brand/AGENTS.md has the rule; node brand/tools/audit.mjs checks each one. Paths in header, image, icon and og are relative to brand/ and must be in brand/provenance.json.",
+  "$comment": "Every surface a branding update must reach. AGENTS.md has the rule; node brand/tools/audit.mjs checks each one. Paths in header, image, icon and og are relative to brand/ and must be in brand/provenance.json.",
   "version": 1,
-  "canonicalRaw": "https://raw.githubusercontent.com/ourostack/.github/main/brand/",
+  "canonicalRaw": "https://raw.githubusercontent.com/ourostack/brand/main/brand/",
   "autoSync": [
     "site:ouroboros.bot",
     "site:desk.ouroboros.bot",

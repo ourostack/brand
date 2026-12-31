@@ -1,0 +1,196 @@
+name: brand audit
+
+# Checks every surface in brand/surfaces.json against brand/provenance.json, in two parts.
+# On a pull request the audit checks only what the pull request can make true (canonical bytes
+# and provenance, masters, derived files, registration, the gates below). A website or social
+# preview that lags only on bytes shows as after-merge, not red, because its sync starts after
+# the merge, and a repository missing from the registry that the pull request does not touch
+# shows as unregistered-pending. After the merge, the converge job runs the live audit on main every 30 minutes and
+# files or updates one issue ("Brand surfaces have not converged") when a surface is still stale
+# past its window or a repository is still unregistered a day after it was made, and closes it when the audit is green. Red on a pull request means something
+# in the pull request is wrong: see AGENTS.md ("A branding update reaches every surface").
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Post-merge convergence; off the hour, where GitHub drops scheduled runs.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+# converge and register run once the repository variable BRAND_LIVES_HERE is "yes": until then ourostack/.github runs them.
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run. Runs not triggered by a pull request each
+# get their own group, so they are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # On main the converge job runs this audit and files what it finds, so main is never red over a surface its commit didn't change.
+  audit:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: The checkout failed or hung, so move it aside and try once more
+        if: steps.checkout.outcome != 'success'
+        run: mkdir "$RUNNER_TEMP/stalled" && find . -mindepth 1 -maxdepth 1 -exec mv {} "$RUNNER_TEMP/stalled/" \;
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 2
+      - name: Audit every brand surface
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRAND_REF: ${{ github.event.pull_request.head.sha }}
+          BRAND_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node brand/tools/audit.mjs --format text
+
+  # The only job that writes: it files, updates and closes the convergence issue. Never on a pull request.
+  converge:
+    if: github.event_name != 'pull_request' && vars.BRAND_LIVES_HERE == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: brand-converge
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: The checkout failed or hung, so move it aside and try once more
+        if: steps.checkout.outcome != 'success'
+        run: mkdir "$RUNNER_TEMP/stalled" && find . -mindepth 1 -maxdepth 1 -exec mv {} "$RUNNER_TEMP/stalled/" \;
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 2
+      - name: Open, update or close the convergence issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRAND_COMMIT: ${{ github.sha }}
+        run: node brand/tools/converge.mjs
+
+  # Opens one pull request that registers public repositories missing from brand/surfaces.json, with held placeholders.
+  # It signs in as the Ouro Merge Keeper app, because a pull request opened with the workflow's own token
+  # starts no checks.
+  register:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.BRAND_LIVES_HERE == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: brand-register
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          sparse-checkout: |
+            brand/tools
+            tools
+      - name: The checkout failed or hung, so move it aside and try once more
+        if: steps.checkout.outcome != 'success'
+        run: mkdir "$RUNNER_TEMP/stalled" && find . -mindepth 1 -maxdepth 1 -exec mv {} "$RUNNER_TEMP/stalled/" \;
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 1
+        with:
+          sparse-checkout: |
+            brand/tools
+            tools
+      - name: Sign in as the Ouro Merge Keeper app
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: Iv23lieT9cDMxqkJuA11
+          private-key: ${{ secrets.MERGE_KEEPER_PRIVATE_KEY }}
+          owner: ourostack
+          repositories: brand
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      - name: Register new repositories
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: node brand/tools/register.mjs
+
+  upscale-tests:
+    runs-on: ubuntu-latest
+    # about twice main's median with the pip cache (5m07s over three runs, #416)
+    timeout-minutes: 11
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: The checkout failed or hung, so move it aside and try once more
+        if: steps.checkout.outcome != 'success'
+        run: mkdir "$RUNNER_TEMP/stalled" && find . -mindepth 1 -maxdepth 1 -exec mv {} "$RUNNER_TEMP/stalled/" \;
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 2
+      - name: Read the runner's Python version for the pip cache key
+        id: py
+        run: echo "version=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')" >> "$GITHUB_OUTPUT"
+      # Caches pip's downloads only: pip still resolves the newest releases on every run, so the tests keep running on them.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pip
+          key: pip-upscale-${{ runner.os }}-py${{ steps.py.outputs.version }}-${{ hashFiles('brand/tools/requirements-upscale.txt', 'brand/tools/requirements-outline.txt') }}
+          restore-keys: pip-upscale-${{ runner.os }}-py${{ steps.py.outputs.version }}-
+      - name: Test how upscale.py builds night masters
+        run: |
+          python3 -m venv /tmp/upscale-venv
+          /tmp/upscale-venv/bin/pip install --quiet -r brand/tools/requirements-upscale.txt
+          /tmp/upscale-venv/bin/python brand/tools/upscale_test.py -v
+      # Required with the upscale tests: a night whose sky has a hard straight seam can't merge.
+      - name: Test how sky_seams.py tells a build seam from a drawn edge
+        run: /tmp/upscale-venv/bin/python brand/tools/sky_seams_test.py -v
+      - name: Check every light-transfer night's sky for straight seams
+        run: /tmp/upscale-venv/bin/python brand/tools/sky_seams.py
+      # Required: Ouro is an open C. A body mask that closes into a ring (a donut with a head and a tail tip) can't merge.
+      - name: Test how ouro_gap.py tells an open C from a closed ring
+        run: /tmp/upscale-venv/bin/python brand/tools/ouro_gap_test.py -v
+      - name: Check every transparent Ouro mark is an open C
+        run: /tmp/upscale-venv/bin/python brand/tools/ouro_gap.py --marks
+      # Required with the upscale tests: a night that moves a figure's outline, or loses a figure into the sky, can't merge.
+      # OpenCV pins numpy below 2.3, so it goes in after the tests above that ran on the newest numpy.
+      - name: Install OpenCV for outline_parity.py
+        run: /tmp/upscale-venv/bin/pip install --quiet -r brand/tools/requirements-outline.txt
+      - name: Test how outline_parity.py tells a moved or sunk figure or part from anti-aliasing
+        run: /tmp/upscale-venv/bin/python brand/tools/outline_parity_test.py -v
+      - name: Check every registered figure keeps its day outline and its value against the sky, in every part, in the night
+        run: /tmp/upscale-venv/bin/python brand/tools/outline_parity.py
+
+  pending-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: The checkout failed or hung, so move it aside and try once more
+        if: steps.checkout.outcome != 'success'
+        run: mkdir "$RUNNER_TEMP/stalled" && find . -mindepth 1 -maxdepth 1 -exec mv {} "$RUNNER_TEMP/stalled/" \;
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 2
+      - name: Bring the guide and its filled examples, which stay in ourostack/.github
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/ourostack/.github.git "$RUNNER_TEMP/rules"
+          git -C "$RUNNER_TEMP/rules" sparse-checkout set agents
+          ln -s "$RUNNER_TEMP/rules/agents" agents
+      - name: Test how the audit tells a sync in flight from stale
+        run: node --test brand/tools/*.test.mjs tools/infra/*.test.mjs

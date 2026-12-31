@@ -127,6 +127,15 @@ function asset(path) {
   return entry;
 }
 const raw = (path) => registry.canonicalRaw + path;
+// The art lived in ourostack/.github until ourostack/.github#726. The files linked from there stay, so an old link still
+// counts for as long as the file it shows has today's bytes.
+const OLD_RAW = "https://raw.githubusercontent.com/ourostack/.github/main/brand/";
+async function linked(text, path) {
+  if (text.includes(raw(path))) return null;
+  if (!text.includes(OLD_RAW + path)) return "missing";
+  const old = await sameBytes(OLD_RAW + path, path, { settle: false });
+  return old && `${old}; link ${raw(path)} instead`;
+}
 function imageSize(buf) {
   if (buf.subarray(1, 4).toString() === "PNG") return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
   if (buf[0] === 0xff && buf[1] === 0xd8) {
@@ -167,14 +176,17 @@ const checks = {
       text = res.status === 404 ? "" : Buffer.from((await ghJson(`/repos/${s.repo}/readme`)).content, "base64").toString("utf8");
     }
     const head = text.split("\n").slice(0, 25).join("\n");
-    const url = raw(s.header);
     const problems = [];
-    if (!head.includes(url)) {
-      const found = head.match(/https:\/\/raw\.githubusercontent\.com\/ourostack\/\.github\/main\/brand\/[^"' )]+/);
-      problems.push(found ? `README header is ${found[0].replace(registry.canonicalRaw, "brand/")}, want brand/${s.header}` : `README has no brand/${s.header} header in its first 25 lines`);
+    const header = await linked(head, s.header);
+    if (header === "missing") {
+      const found = head.match(/https:\/\/raw\.githubusercontent\.com\/ourostack\/(?:\.github|brand)\/main\/(brand\/[^"' )]+)/);
+      problems.push(found ? `README header is ${found[1]}, want brand/${s.header}` : `README has no brand/${s.header} header in its first 25 lines`);
+    } else if (header) problems.push(`README header ${header}`);
+    for (const extra of s.uses ?? []) {
+      const p = await linked(text, extra);
+      if (p) problems.push(p === "missing" ? `README does not show brand/${extra}` : `README picture ${p}`);
     }
-    for (const extra of s.uses ?? []) if (!text.includes(raw(extra))) problems.push(`README does not show brand/${extra}`);
-    return { problems, fix: `Open a README-only PR in ${s.repo} whose first lines are the header block in brand/AGENTS.md with brand/${s.header}${s.uses ? ` and that shows ${s.uses.map((u) => `brand/${u}`).join(", ")}` : ""}; merge it when green.` };
+    return { problems, fix: `Open a README-only PR in ${s.repo} whose first lines are the header block in AGENTS.md with brand/${s.header}${s.uses ? ` and that shows ${s.uses.map((u) => `brand/${u}`).join(", ")}` : ""}; merge it when green.` };
   },
   // The About sidebar: a description, the registered homepage, the ourostack topic (and labs for labs), and the family property.
   async "github-about"(s) {
@@ -229,7 +241,7 @@ const checks = {
     };
   },
   async "github-enterprise-readme"(s) {
-    const fix = `Edit the README at https://github.com/enterprises/${s.enterprise} (Overview > README > Edit) so its first lines are the header block in brand/AGENTS.md with brand/${s.header}.`;
+    const fix = `Edit the README at https://github.com/enterprises/${s.enterprise} (Overview > README > Edit) so its first lines are the header block in AGENTS.md with brand/${s.header}.`;
     const res = await slot(() =>
       postJson("https://api.github.com/graphql", { query: `{enterprise(slug:"${s.enterprise}"){readme}}` }, { ...ghHeaders(), "user-agent": "ourostack-brand-audit" }),
     );
@@ -238,13 +250,14 @@ const checks = {
       return { problems: [], manual: "needs a token with read:enterprise (gh auth refresh -s read:enterprise)", fix };
     if (res.status !== 200 || res.json.errors) throw new EnvError(`GitHub GraphQL answered ${res.status || res.error}: ${JSON.stringify(res.json.errors ?? res.json).slice(0, 200)}`);
     const head = (res.json.data.enterprise?.readme ?? "").split("\n").slice(0, 25).join("\n");
-    return { problems: head.includes(raw(s.header)) ? [] : [`enterprise README has no brand/${s.header} header in its first 25 lines`], fix };
+    const p = await linked(head, s.header);
+    return { problems: p ? [p === "missing" ? `enterprise README has no brand/${s.header} header in its first 25 lines` : `enterprise README header ${p}`] : [], fix };
   },
   async "npm-readme"(s) {
     const res = await get(`https://registry.npmjs.org/${s.package.replace("/", "%2f")}`);
     if (res.status !== 200) throw new EnvError(`npm registry answered ${res.status || res.error} for ${s.package}`);
     const readme = JSON.parse(res.body.toString("utf8")).readme ?? "";
-    const ok = readme.split("\n").slice(0, 25).join("\n").includes(raw(s.header));
+    const ok = !(await linked(readme.split("\n").slice(0, 25).join("\n"), s.header));
     return { problems: ok ? [] : [`npm README lacks brand/${s.header}`], waiting: ok ? undefined : s.updatesWith, fix: `Ships with ${s.updatesWith}.` };
   },
   async note(s) {
@@ -377,7 +390,7 @@ const checks = {
       problems: [...new Set(problems)].sort(),
       pages: pages.size,
       ...(shipped === undefined ? {} : { shipped }),
-      fix: `In ${s.repo}, copy each named brand/ file byte-for-byte to ${base}<same path>, reference it as brand/AGENTS.md describes, and deploy.`,
+      fix: `In ${s.repo}, copy each named brand/ file byte-for-byte to ${base}<same path>, reference it as AGENTS.md describes, and deploy.`,
     };
   },
 };
@@ -598,7 +611,7 @@ function masters() {
 // When the newest brand art reached main: every art change updates provenance.json in the same commit.
 let lastMerge;
 function lastBrandMerge() {
-  lastMerge ??= ghJson(`/repos/${registry.org}/.github/commits?sha=main&path=brand/provenance.json&per_page=1`)
+  lastMerge ??= ghJson(`/repos/${registry.org}/brand/commits?sha=main&path=brand/provenance.json&per_page=1`)
     .then((c) => (c[0]?.commit.committer.date ? new Date(c[0].commit.committer.date) : null))
     .catch(() => null);
   return lastMerge;
