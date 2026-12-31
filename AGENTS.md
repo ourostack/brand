@@ -69,7 +69,7 @@ App icons (Ouro MD's icon, the Apple apps') are product identity and do not chan
 Every pull request runs them all. To run the ones that don't need the image tools here, from the root of the clone above (about 80 MB in all):
 
 ```sh
-git sparse-checkout add brand/tools brand/headers brand/art/prompts tools
+git sparse-checkout add brand/tools brand/headers brand/icons brand/art/prompts tools
 git clone --depth 1 --filter=blob:none --sparse https://github.com/ourostack/.github.git ../ourostack-rules
 git -C ../ourostack-rules sparse-checkout set agents
 ln -s ../ourostack-rules/agents agents   # the prompt linter's tests read the guide's filled examples; git ignores it
