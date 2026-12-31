@@ -66,7 +66,7 @@ App icons (Ouro MD's icon, the Apple apps') are product identity and do not chan
 
 ## Tests
 
-Every pull request runs them all. To run the ones that don't need the image tools here, from the root of the clone above (about 40 MB):
+Every pull request runs them all. To run the ones that don't need the image tools here, from the root of the clone above (about 80 MB in all):
 
 ```sh
 git sparse-checkout add brand/tools brand/headers brand/art/prompts tools
