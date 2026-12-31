@@ -52,9 +52,10 @@ jobs:
           BRAND_BASE: ${{ github.event.pull_request.base.sha }}
         run: node brand/tools/audit.mjs --format text
 
-  # The only job that writes: it files, updates and closes the convergence issue. Never on a pull request.
+  # Files, updates and closes the convergence issue. Only on main: a run started on another branch would judge today's surfaces
+  # by that commit's registry and tools.
   converge:
-    if: github.event_name != 'pull_request' && vars.BRAND_LIVES_HERE == 'yes'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.BRAND_LIVES_HERE == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -181,16 +182,27 @@ jobs:
         id: checkout
         timeout-minutes: 2
         continue-on-error: true
+        with:
+          # the merge commit and main, for redraw.mjs
+          fetch-depth: 2
       - name: The checkout failed or hung, so move it aside and try once more
         if: steps.checkout.outcome != 'success'
         run: mkdir "$RUNNER_TEMP/stalled" && find . -mindepth 1 -maxdepth 1 -exec mv {} "$RUNNER_TEMP/stalled/" \;
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.checkout.outcome != 'success'
         timeout-minutes: 2
+        with:
+          fetch-depth: 2
       - name: Bring the guide and its filled examples, which stay in ourostack/.github
         run: |
           git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/ourostack/.github.git "$RUNNER_TEMP/rules"
           git -C "$RUNNER_TEMP/rules" sparse-checkout set agents
           ln -s "$RUNNER_TEMP/rules/agents" agents
+      # Required: a README that links a picture's old address never shows the redrawn one, so it moves first.
+      - name: Check that no README still shows a picture this pull request redraws from its old address
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node brand/tools/redraw.mjs
       - name: Test how the audit tells a sync in flight from stale
         run: node --test brand/tools/*.test.mjs tools/infra/*.test.mjs

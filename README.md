@@ -9,6 +9,6 @@ git clone --filter=blob:none --sparse https://github.com/ourostack/brand.git
 cd brand && git sparse-checkout add brand/tools
 ```
 
-To use one picture, link to it or download it by itself: `https://raw.githubusercontent.com/ourostack/brand/main/brand/<path>`.
+The art is still moving here from [ourostack/.github](https://github.com/ourostack/.github) ([ourostack/.github#726](https://github.com/ourostack/.github/issues/726)). Until this paragraph is gone, change art there, and link a picture there: `https://raw.githubusercontent.com/ourostack/.github/main/brand/<path>`.
 
 The shared tools, rules and workflows are in [ourostack/.github](https://github.com/ourostack/.github).

@@ -42,6 +42,7 @@ import { fileURLToPath } from "node:url";
 import { fetchWithRetry, postJson, settledFetch } from "./fetch-retry.mjs";
 import { afterMergeFor, needsUploadFor, pendingFor, pendingReason, unregisteredFor } from "./pending.mjs";
 import { canonicalUrl } from "./canonical.mjs";
+import { OLD_RAW } from "./redraw.mjs";
 
 const BRAND = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -129,7 +130,6 @@ function asset(path) {
 const raw = (path) => registry.canonicalRaw + path;
 // The art lived in ourostack/.github until ourostack/.github#726. The files linked from there stay, so an old link still
 // counts for as long as the file it shows has today's bytes.
-const OLD_RAW = "https://raw.githubusercontent.com/ourostack/.github/main/brand/";
 async function linked(text, path) {
   if (text.includes(raw(path))) return null;
   if (!text.includes(OLD_RAW + path)) return "missing";
