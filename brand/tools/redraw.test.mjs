@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { blocked, OLD_RAW, oldLinks } from "./redraw.mjs";
+import { blocked, OLD_RAW, oldLinks, Unreadable } from "./redraw.mjs";
 
 const NEW_RAW = "https://raw.githubusercontent.com/ourostack/brand/main/brand/";
 const surfaces = [
@@ -14,8 +14,8 @@ const surfaces = [
   { id: "enterprise:readme", kind: "github-enterprise-readme", header: "headers/ourostack.webp" },
   { id: "social:desk", kind: "github-social-preview", repo: "ourostack/desk", image: "social/desk.jpg" },
 ];
-const run = (changed, readmes, differs = () => true) =>
-  blocked({ surfaces, changed, readme: async (s) => readmes[s.repo] ?? "", differs: async (p) => differs(p) });
+const run = (changed, readmes, outdated = () => true) =>
+  blocked({ surfaces, changed, readme: async (s) => readmes[s.repo] ?? "", outdated: async (p) => outdated(p) });
 
 test("a redraw waits for the README that still links the old address, and only for that one", async () => {
   const readmes = { "ourostack/desk": `<img src="${OLD_RAW}headers/desk.webp">`, "ourostack/other": `<img src="${OLD_RAW}headers/other.webp">` };
@@ -32,7 +32,7 @@ test("a change that leaves linked pictures alone goes ahead, whatever the README
   assert.deepEqual((await run(["headers/desk-dark.webp", "scenes/desk-640.avif"], readmes)).problems, []);
 });
 
-test("bytes the old address already shows go ahead", async () => {
+test("a picture the old address shows as it is here now, or not at all, goes ahead", async () => {
   assert.deepEqual((await run(["headers/desk.webp"], { "ourostack/desk": `${OLD_RAW}headers/desk.webp` }, () => false)).problems, []);
 });
 
@@ -41,7 +41,23 @@ test("a README this can't read is named for a check by hand", async () => {
 });
 
 test("a README that can't be read stops the check instead of passing it", async () => {
-  await assert.rejects(blocked({ surfaces, changed: ["headers/desk.webp"], readme: async () => { throw new Error("answered 503"); }, differs: async () => true }), /503/);
+  await assert.rejects(blocked({ surfaces, changed: ["headers/desk.webp"], readme: async () => { throw new Error("answered 503"); }, outdated: async () => true }), /503/);
+});
+
+test("a repository that is gone holds up only a redraw, and is named", async () => {
+  const gone = (changed, outdated, list = surfaces) =>
+    blocked({
+      surfaces: list,
+      changed,
+      readme: async (s) => { if (s.repo === "ourostack/other") throw new Unreadable(); return `${OLD_RAW}headers/desk.webp`; },
+      outdated: async () => outdated,
+    });
+  const moveFirst = { id: "readme:desk", repo: "ourostack/desk", path: "headers/desk.webp" };
+  assert.deepEqual((await gone(["tools/derive.py", "surfaces.json"], true)).problems, []);
+  assert.deepEqual((await gone(["scenes/new-640.avif"], false)).problems, []);
+  const { problems } = await gone(["headers/desk.webp"], true);
+  assert.deepEqual(problems.sort((a, b) => a.id.localeCompare(b.id)), [moveFirst, { id: "readme:other", repo: "ourostack/other", unreadable: true }]);
+  assert.deepEqual((await gone(["headers/desk.webp"], true, surfaces.filter((s) => s.id !== "readme:other"))).problems, [moveFirst]);
 });
 
 test("every way a README can link the old main is found, and a pinned commit isn't one", () => {

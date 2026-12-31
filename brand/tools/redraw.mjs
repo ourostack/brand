@@ -22,23 +22,31 @@ export function oldLinks(text) {
   return [...new Set([...text.matchAll(OLD_LINK)].map((m) => decodeURI(m[1])))];
 }
 
+// A repository that is gone or private, so its README can't be read however often this runs.
+export class Unreadable extends Error {}
+
 // surfaces: the registry's. changed: files this pull request changes, relative to brand/.
-// readme(surface): its text. differs(path): whether the old address shows other bytes than this pull request leaves here.
-export async function blocked({ surfaces, changed, readme, differs }) {
+// readme(surface): its text. outdated(path): whether the old address still serves this file, with other bytes than are here now.
+// READMEs are read only when a picture they could show from there is redrawn, so another repository's state never blocks other work.
+export async function blocked({ surfaces, changed, readme, outdated }) {
   const problems = [];
   const byHand = [];
-  const touched = new Set(changed);
-  if (touched.size === 0) return { problems, byHand };
-  const stale = new Map();
-  const isStale = (path) => {
-    if (!stale.has(path)) stale.set(path, differs(path));
-    return stale.get(path);
-  };
+  const pictures = changed.filter((path) => /\.(webp|png|jpe?g|svg|avif|gif)$/.test(path));
+  const redrawn = new Set((await Promise.all(pictures.map(async (path) => ((await outdated(path)) ? path : null)))).filter(Boolean));
+  if (redrawn.size === 0) return { problems, byHand };
   await Promise.all(
     surfaces.map(async (s) => {
-      if (s.kind === "github-enterprise-readme" && touched.has(s.header)) byHand.push({ id: s.id, path: s.header });
+      if (s.kind === "github-enterprise-readme" && redrawn.has(s.header)) byHand.push({ id: s.id, path: s.header });
       if (s.kind !== "github-readme") return;
-      for (const path of oldLinks(await readme(s))) if (touched.has(path) && (await isStale(path))) problems.push({ id: s.id, repo: s.repo, path });
+      let text;
+      try {
+        text = await readme(s);
+      } catch (error) {
+        if (!(error instanceof Unreadable)) throw error;
+        problems.push({ id: s.id, repo: s.repo, unreadable: true });
+        return;
+      }
+      for (const path of oldLinks(text)) if (redrawn.has(path)) problems.push({ id: s.id, repo: s.repo, path });
     }),
   );
   return { problems, byHand };
@@ -60,20 +68,24 @@ async function main() {
     async readme(s) {
       const res = await api(s.path ? `/repos/${s.repo}/contents/${s.path}` : `/repos/${s.repo}/readme`);
       if (res.status === 200) return Buffer.from(JSON.parse(res.body.toString("utf8")).content, "base64").toString("utf8");
-      // A repository can have no README yet; one that can't be read at all can't be checked.
-      if (res.status === 404 && !s.path && (await api(`/repos/${s.repo}`)).status === 200) return "";
+      if (res.status === 404) {
+        const repo = await api(`/repos/${s.repo}`);
+        if (repo.status === 200) return ""; // it has no README yet
+        if (repo.status === 404) throw new Unreadable();
+      }
       throw new Error(`the README of ${s.repo} answered ${res.status || res.error}`);
     },
-    async differs(path) {
+    async outdated(path) {
       const old = await fetchWithRetry(OLD_RAW + path, { headers: { "user-agent": "ourostack-brand-redraw" } });
-      if (old.status === 404) return true;
+      if (old.status === 404) return false;
       if (old.status !== 200) throw new Error(`${OLD_RAW}${path} answered ${old.status || old.error}`);
       const here = join(BRAND, path);
       return !existsSync(here) || !old.body.equals(readFileSync(here));
     },
   });
   for (const { id, path } of byHand) console.log(`check by hand: ${id} shows brand/${path}, and this check can't read it. Make sure it links ${registry.canonicalRaw}${path} before this merges.`);
-  for (const { repo, path } of problems) console.log(`${repo}'s README still shows brand/${path} from ${OLD_RAW}${path}, which never changes.\n  fix: merge a README pull request there that links ${registry.canonicalRaw}${path}, then run this check again.`);
+  for (const { repo } of problems.filter((p) => p.unreadable)) console.log(`${repo} is gone or private, so its README can't be read.\n  fix: if it is meant to be, remove its entries from brand/surfaces.json in this pull request; if not, restore it.`);
+  for (const { repo, path } of problems.filter((p) => p.path)) console.log(`${repo}'s README still shows brand/${path} from ${OLD_RAW}${path}, which never changes.\n  fix: merge a README pull request there that links ${registry.canonicalRaw}${path}, then run this check again.`);
   if (problems.length === 0) console.log("No README is in the way.");
   return problems.length === 0 ? 0 : 1;
 }
