@@ -4,6 +4,8 @@ The canonical art of the ourostack organization, the registry of every surface t
 
 **`brand/` is about 700 MB.** Take only what you need: `git clone --filter=blob:none --sparse https://github.com/ourostack/brand.git`, then `git sparse-checkout add brand/tools`. The audit needs all of it, so let the pull request's own check run it.
 
+**The move here isn't finished yet** ([ourostack/.github#726](https://github.com/ourostack/.github/issues/726)). Until this paragraph is gone, change art and the registry in [ourostack/.github](https://github.com/ourostack/.github)'s `brand/`, by its `AGENTS.md`: its `converge` and `register` jobs are the ones running. This copy is brought up to date when the move ends, and the rules below hold from then on.
+
 ## The rule: a branding update reaches every surface
 
 A branding update (a new or redrawn header, mark, crop, card or icon) is done only when every surface in [`brand/surfaces.json`](brand/surfaces.json) carries it and the audit is green. Merging the art here is the start, not the end.
@@ -46,7 +48,7 @@ README header block (use the scene's own alt text, written for someone who can't
 <!-- ourostack:brand:end -->
 ```
 
-READMEs written before the art moved here link `ourostack/.github/main/brand/`. Those files stay there, frozen. The audit accepts such a link only while the file has today's bytes, so redrawing that header means moving the README to the address above.
+READMEs written before the art moved here link `ourostack/.github/main/brand/`. Those files stay there and never change again, so such a README can't show a redrawn picture. **Before you redraw a header or another picture a README shows, move every README that links its old address to the address above, and merge those first.** Both addresses hold the same bytes until the redraw, so nothing changes for a reader. A pull request that redraws a picture still linked at its old address fails the audit, which names each README to move.
 
 A site page carries the brand when:
 
@@ -64,7 +66,17 @@ App icons (Ouro MD's icon, the Apple apps') are product identity and do not chan
 
 ## Tests
 
-`node --test brand/tools/*.test.mjs tools/infra/*.test.mjs`. The prompt linter's tests read the guide's filled examples from `agents/`, which CI borrows from ourostack/.github. The image checks (`upscale-tests` in `.github/workflows/brand-audit.yml`) run in CI.
+Every pull request runs them all. To run the ones that don't need the image tools here, from the root of the clone above (about 40 MB):
+
+```sh
+git sparse-checkout add brand/tools brand/headers brand/art/prompts tools
+git clone --depth 1 --filter=blob:none --sparse https://github.com/ourostack/.github.git ../ourostack-rules
+git -C ../ourostack-rules sparse-checkout set agents
+ln -s ../ourostack-rules/agents agents   # the prompt linter's tests read the guide's filled examples; git ignores it
+node --test brand/tools/*.test.mjs tools/infra/*.test.mjs
+```
+
+The image checks need all of the art, so let the pull request run them (`upscale-tests` in `.github/workflows/brand-audit.yml`). `upscale-tests` and `pending-tests` are required: a pull request can't merge until both pass. When a check fails on main, [`auto-revert.yml`](.github/workflows/auto-revert.yml) reports it.
 
 ## Git
 

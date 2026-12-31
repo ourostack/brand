@@ -1,0 +1,4 @@
+__pycache__/
+.upscale-scratch/
+# borrowed from ourostack/.github for the prompt linter's tests
+/agents

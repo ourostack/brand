@@ -134,7 +134,7 @@ async function linked(text, path) {
   if (text.includes(raw(path))) return null;
   if (!text.includes(OLD_RAW + path)) return "missing";
   const old = await sameBytes(OLD_RAW + path, path, { settle: false });
-  return old && `${old}; link ${raw(path)} instead`;
+  return old && `${old}; that address never changes, so move the README to ${raw(path)} before the art changes`;
 }
 function imageSize(buf) {
   if (buf.subarray(1, 4).toString() === "PNG") return [buf.readUInt32BE(16), buf.readUInt32BE(20)];

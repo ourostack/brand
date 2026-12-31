@@ -93,7 +93,7 @@ test("a README that links the art's old home counts only while the file there ha
   assert.deepEqual(await readme(at(".github"), today), []);
   assert.deepEqual(await readme(at("brand"), "new Response('gone', { status: 404 })"), []);
   const [outdated] = await readme(at(".github"), "new Response('an older picture')");
-  assert.match(outdated, /is not brand\/.*; link https:\/\/raw\.githubusercontent\.com\/ourostack\/brand\/main\/brand\//);
+  assert.match(outdated, /is not brand\/.*; that address never changes, so move the README to https:\/\/raw\.githubusercontent\.com\/ourostack\/brand\/main\/brand\//);
   const [other] = await readme(at(".github").replace(header, "headers/another.webp"), today);
   assert.match(other, /README header is brand\/headers\/another\.webp, want brand\//);
   fs.rmSync(dir, { recursive: true });
