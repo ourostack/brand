@@ -1,0 +1,45 @@
+name: import the art
+
+# Copies brand/ from ourostack/.github, where the art lived until ourostack/.github#726.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/import.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ourostack/.github
+          path: from
+          persist-credentials: false
+          sparse-checkout: brand
+      - name: Copy, compare and push
+        run: |
+          at=$(git -C from rev-parse HEAD)
+          want=$(git -C from rev-parse HEAD:brand)
+          mv from "$RUNNER_TEMP/from"
+          rm -rf brand
+          cp -R "$RUNNER_TEMP/from/brand" brand
+          git add -A -f brand
+          tree=$(git write-tree)
+          got=$(git rev-parse "$tree:brand")
+          echo "brand/ there: $want, here: $got"
+          [ "$want" = "$got" ]
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Bring the art over from ourostack/.github at $at"
+          git push origin HEAD:main
